@@ -40,6 +40,12 @@ Install an older LTS release by codename.
 nvm install carbon
 ```
 
+Install the latest alpha version, an early build of the next major version of Node.
+
+```console
+nvm install alpha
+```
+
 Or install a specific version of Node.
 
 > Supports full or partial version numbers, starting with an optional "v".
@@ -118,6 +124,16 @@ Set where nvm stores Node binaries and related data. Defaults to `$XDG_DATA_HOME
 ```fish
 set --global nvm_data ~/.nvm
 ```
+
+## `$nvm_alpha`
+
+Node publishes alpha versions, like `v27.0.0-alpha.0.1.0`, before each new major version. You can install the latest alpha version with `nvm install alpha`, or any alpha version by its number. `latest` and version numbers like `27` skip alpha versions, unless `nvm_alpha` is set.
+
+```fish
+set --universal nvm_alpha
+```
+
+Use `--global` instead to set it in the current shell only. `nvm install 27.0.0` always installs the real 27.0.0, never an alpha version.
 
 ## Acknowledgments
 
