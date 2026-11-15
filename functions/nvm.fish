@@ -73,9 +73,7 @@ function nvm --description "Node version manager"
                 switch $os
                     case aix
                         set arch ppc64
-                    case sunos
-                    case linux
-                    case darwin
+                    case sunos linux darwin
                     case {msys_nt,mingw\*_nt}\*
                         set os win
                         set ext zip
