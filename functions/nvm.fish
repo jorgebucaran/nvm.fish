@@ -164,7 +164,7 @@ function nvm --description "Node version manager"
 
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
-            if ! set -q ver[1]
+            if ! set --query ver[1]
                 echo "nvm: Node version not installed or invalid: \"$their_version\"" >&2
                 return 1
             end
