@@ -1,20 +1,21 @@
 function _nvm_index_update --description="Download the list of available Node versions"
-    test ! -d $nvm_data && command mkdir -p $nvm_data
+    command mkdir -p $nvm_data
 
-    set --local index $nvm_data/.index
+    set --local index (command curl -q --location --silent $nvm_mirror/index.tab)
 
-    if not command curl -q --location --silent $nvm_mirror/index.tab >$index.temp
-        command rm -f $index.temp
+    if test $status -ne 0
         echo "nvm: Can't update index, host unavailable: \"$nvm_mirror\"" >&2
         return 1
     end
 
-    command awk -v OFS=\t '
-        /v0.9.12/ { exit } # Unsupported
-        NR > 1 {
-            print $1 ($10 != "-" ? " lts/" tolower($10) : "")
-        }
-    ' $index.temp >$index
+    for line in $index[2..-1]
+        set --local columns (string split \t -- $line)
+        test $columns[1] = v0.9.12 && break
 
-    command rm -f $index.temp
+        if test "$columns[10]" = -
+            echo $columns[1]
+        else
+            echo $columns[1] lts/$columns[10]
+        end
+    end | string lower >$nvm_data/.index
 end
