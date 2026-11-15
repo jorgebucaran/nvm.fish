@@ -11,7 +11,9 @@ function nvm --description "Node version manager"
 
     if ! set --query ver[1] && contains -- "$cmd" install use
         for file in .nvmrc .node-version
-            set file (_nvm_find_up $PWD $file) && read ver <$file && break
+            if set file (_nvm_find_up $PWD $file) && read ver <$file
+                break
+            end
         end
 
         if ! set --query ver[1]
@@ -180,7 +182,11 @@ function nvm --description "Node version manager"
         case lsr {ls,list}-remote
             _nvm_index_update || return
             for line in (_nvm_index)
-                test -d $nvm_data/(string split " " -- $line)[1] && echo "$line ✓" || echo $line
+                if test -d $nvm_data/(string split " " -- $line)[1]
+                    echo "$line ✓"
+                else
+                    echo $line
+                end
             end | _nvm_list_format (_nvm_current) $argv[2]
         case \*
             echo "nvm: Unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
@@ -189,7 +195,9 @@ function nvm --description "Node version manager"
 end
 
 function _nvm_find_up --argument-names path file
-    test -e "$path/$file" && echo $path/$file || begin
+    if test -e "$path/$file"
+        echo $path/$file
+    else
         test ! -z "$path" || return
         _nvm_find_up (string replace --regex -- '/[^/]*$' "" $path) $file
     end
@@ -225,7 +233,12 @@ end
 
 function _nvm_current
     command --search --quiet node || return
-    set --query nvm_current_version && echo $nvm_current_version || echo system
+
+    if set --query nvm_current_version
+        echo $nvm_current_version
+    else
+        echo system
+    end
 end
 
 function _nvm_node_info
