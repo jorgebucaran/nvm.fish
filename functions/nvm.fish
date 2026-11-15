@@ -207,9 +207,9 @@ function _nvm_version_match --argument-names ver
     set --query nvm_alpha || string match --quiet -- "*alpha*" "$ver" || set number $number'(?!\S*-alpha)'
 
     if string match --quiet --regex -- '^\d' $number
-        echo '^v'$number'([. ]|$)'
+        echo '^v'$number'(?:[. ]|$)'
     else
-        string lower '\b'$ver'(?:/\w+)?( |$)'
+        string lower '\b'$ver'(?:/\w+)?(?: |$)'
     end
 end
 
