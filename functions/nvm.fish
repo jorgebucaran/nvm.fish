@@ -141,7 +141,8 @@ function nvm --description "Node version manager"
 
             set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
         case use
-            test $ver = default && set ver $nvm_default_version
+            test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
+
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
             if ! set --query ver[1]
@@ -161,7 +162,7 @@ function nvm --description "Node version manager"
                 return 1
             end
 
-            test $ver = default && test ! -z "$nvm_default_version" && set ver $nvm_default_version
+            test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
