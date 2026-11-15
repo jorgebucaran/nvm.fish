@@ -12,6 +12,7 @@ function _nvm_update --on-event nvm_update
     set --query --universal nvm_data && set --erase --universal nvm_data
     set --query --universal nvm_mirror && set --erase --universal nvm_mirror
     set --query nvm_mirror || set --global nvm_mirror https://nodejs.org/dist
+    _nvm_index_update
 end
 
 function _nvm_uninstall --on-event nvm_uninstall
