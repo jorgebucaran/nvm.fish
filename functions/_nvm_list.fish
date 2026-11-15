@@ -1,4 +1,4 @@
-function _nvm_list
+function _nvm_list --description="List installed Node versions"
     for line in (_nvm_index)
         test -d $nvm_data/(string split " " -- $line)[1] && echo $line
     end

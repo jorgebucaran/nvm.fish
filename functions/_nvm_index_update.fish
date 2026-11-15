@@ -1,4 +1,4 @@
-function _nvm_index_update
+function _nvm_index_update --description="Download the list of available Node versions"
     test ! -d $nvm_data && command mkdir -p $nvm_data
 
     set --local index $nvm_data/.index

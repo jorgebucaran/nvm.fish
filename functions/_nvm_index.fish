@@ -1,4 +1,4 @@
-function _nvm_index --description=""
+function _nvm_index --description="List available Node versions"
     test -s $nvm_data/.index || return
     set --local versions (string split \n <$nvm_data/.index)
     set --local releases (string match --invert -- "*-alpha*" $versions)
