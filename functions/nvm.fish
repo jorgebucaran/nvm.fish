@@ -209,14 +209,14 @@ function _nvm_version_match --argument-names ver
     if string match --quiet --regex -- '^\d' $number
         echo '^v'$number'([. ]|$)'
     else
-        string lower '\b'$ver'(?:/\w+)?$'
+        string lower '\b'$ver'(?:/\w+)?( |$)'
     end
 end
 
 function _nvm_list_format --argument-names current regex
     command awk -v current="$current" -v regex="$regex" '
         $0 ~ regex {
-            aliases[versions[i++] = $1] = $2 " " $3
+            aliases[versions[i++] = $1] = substr($0, length($1) + 2)
             pad = (n = length($1)) > pad ? n : pad
         }
         END {
