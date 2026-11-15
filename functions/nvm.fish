@@ -241,11 +241,13 @@ function _nvm_current
 end
 
 function _nvm_node_info
-    set --local npm_path (string replace bin/npm-cli.js "" (realpath (command --search npm)))
-    test -f $npm_path/package.json || set --local npm_version_default (command npm --version)
+    set --local npm (command --search npm) &&
+        set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
+    set --query npm_package_json[1] || set --local npm_version (set --query npm[1] && command $npm --version)
+
     command node --eval "
         console.log(process.version)
-        console.log('$npm_version_default' ? '$npm_version_default': require('$npm_path/package.json').version)
+        console.log(process.argv[1] ? require(process.argv[1]).version : process.argv[2])
         console.log(process.execPath)
-    " | string replace -- ~ \~
+    " "$npm_package_json" "$npm_version" | string replace --regex -- '^'(string escape --style=regex -- $HOME)/ \~/
 end
