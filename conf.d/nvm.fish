@@ -14,7 +14,7 @@ function _nvm_uninstall --on-event nvm_uninstall
 
     set --names | string replace --filter --regex -- "^nvm" "set --erase nvm" | source
 
-    functions --erase (functions --all | string match --entire --regex -- "^_nvm_")
+    functions --erase (functions --all | string match -- "_nvm_*")
 end
 
 if status is-interactive && set --query nvm_default_version && ! set --query nvm_current_version
