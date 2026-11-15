@@ -1,15 +1,10 @@
 function nvm --description "Node version manager"
-    for silent in --silent -s
-        if set --local index (contains --index -- $silent $argv)
-            set --erase argv[$index] && break
-        end
-        set --erase silent
-    end
+    argparse --ignore-unknown s/silent -- $argv || return
 
     set --local cmd $argv[1]
     set --local ver $argv[2]
 
-    if set --query silent && ! set --query cmd[1]
+    if set --query _flag_silent && ! set --query cmd[1]
         echo "nvm: Version number not specified (see nvm -h for usage)" >&2
         return 1
     end
@@ -113,19 +108,19 @@ function nvm --description "Node version manager"
 
                 command mkdir -p $nvm_data/$ver
 
-                if ! set --query silent
+                if ! set --query _flag_silent
                     echo -e "Installing Node \x1b[1m$ver\x1b[22m $alias"
                     echo -e "Fetching \x1b[4m$url\x1b[24m\x1b[7m"
                 end
 
-                if ! command curl -q $silent --progress-bar --location $url |
+                if ! command curl -q $_flag_silent --progress-bar --location $url |
                         command $tarcmd --extract --gzip --directory $nvm_data/$ver 2>/dev/null
                     command rm -rf $nvm_data/$ver
                     echo -e "\033[F\33[2K\x1b[0mnvm: Invalid mirror or host unavailable: \"$url\"" >&2
                     return 1
                 end
 
-                set --query silent || echo -en "\033[F\33[2K\x1b[0m"
+                set --query _flag_silent || echo -en "\033[F\33[2K\x1b[0m"
 
                 if test "$os" = win
                     command mv $nvm_data/$ver/$dir $nvm_data/$ver/bin
@@ -139,10 +134,10 @@ function nvm --description "Node version manager"
                 set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
                 _nvm_version_activate $ver
 
-                set --query nvm_default_packages[1] && command npm install --global $silent $nvm_default_packages
+                set --query nvm_default_packages[1] && command npm install --global $_flag_silent $nvm_default_packages
             end
 
-            set --query silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
         case use
             test $ver = default && set ver $nvm_default_version
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
@@ -157,7 +152,7 @@ function nvm --description "Node version manager"
                 test $ver != system && _nvm_version_activate $ver
             end
 
-            set --query silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
         case uninstall
             if test -z "$ver"
                 echo "nvm: Not enough arguments for command: \"$cmd\"" >&2
@@ -173,7 +168,7 @@ function nvm --description "Node version manager"
                 return 1
             end
 
-            set --query silent || printf "Uninstalling Node %s %s\n" $ver (string replace ~ \~ "$nvm_data/$ver/bin/node")
+            set --query _flag_silent || printf "Uninstalling Node %s %s\n" $ver (string replace ~ \~ "$nvm_data/$ver/bin/node")
 
             _nvm_version_deactivate $ver
 
