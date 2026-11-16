@@ -1,143 +1,155 @@
 # nvm.fish
 
-> The Node.js version manager you'll adore, crafted just for [Fish](https://fishshell.com).
+> A Node version manager for [Fish](https://fishshell.com), the friendly interactive shell.
 
-Nope, not [_that_](https://github.com/nvm-sh/nvm) POSIX-compatible script. Built from scratch for [Fish](https://fishshell.com), this handy tool lets you juggle multiple active Node versions in a single local environment. Install and switch between runtimes like a boss, without messing up your home directory or breaking system-wide scripts.
+Different projects need different versions of Node. nvm.fish installs as many versions as you need and switches between them, one shell at a time, so you can sail from project to project without touching your system's Node.
 
-- 100% pure Fish—so simple to contribute to or tweak
-- <kbd>Tab</kbd>-completable for seamless shell integration
-- `.node-version` and `.nvmrc` support
-- [XDG Base Directory](https://specifications.freedesktop.org/basedir-spec/basedir-spec-latest.html) compliant
-- No setup needed—it just works!
+nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github.com/nvm-sh/nvm) or Bash to use it.
+
+- Completes commands and versions with Tab
+- Reads `.nvmrc` and `.node-version` files
+- Follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir-spec/latest/) spec
+- No special setup required
 
 ## Installation
 
-Install with [Fisher](https://github.com/jorgebucaran/fisher):
+nvm.fish needs Fish 3.2 or newer. Install it with [Fisher](https://github.com/jorgebucaran/fisher):
 
 ```console
 fisher install jorgebucaran/nvm.fish
 ```
 
-## Quickstart
+## Using nvm.fish
 
-Install the latest Node release and activate it.
+### Installing versions
 
-```console
-nvm install latest
-```
-
-Install the latest [LTS](https://github.com/nodejs/Release) (long-term support) Node release.
+`nvm install` downloads a Node version and switches to it.
 
 ```console
 nvm install lts
 ```
 
-Install an older LTS release by codename.
-
-> Installs `8.16.2`, the latest release of the Carbon LTS line.
+`latest` is the newest version, and `lts` is the newest version with [long-term support](https://nodejs.org/en/about/previous-releases). Each LTS release line has a codename too, like `jod` for Node 22. The codename means the newest version in that line.
 
 ```console
-nvm install carbon
+nvm install jod
 ```
 
-Install the latest alpha version, an early build of the next major version of Node.
+You can also give a version number. A partial number like `22` means the newest 22.x.x version, and a full number like `22.11.0` means that version exactly. The `v` in front is optional.
 
 ```console
-nvm install alpha
+nvm install 22
 ```
 
-Or install a specific version of Node.
+If you already have the version, `nvm install` switches to it without downloading it again.
 
-> Supports full or partial version numbers, starting with an optional "v".
+Node also publishes alpha versions, early builds of the next major version. `nvm install alpha` installs the newest alpha version. `latest` and version numbers skip alpha versions, unless you set [`nvm_alpha`](#nvm_alpha).
+
+### Switching versions
+
+`nvm use` switches the current shell to a version you have installed.
 
 ```console
-nvm install v15.3.0
+nvm use 22
 ```
 
-Activate a version you've already installed.
+`nvm use system` switches to your system's Node, if you have one. That's the Node you installed without nvm.fish. `nvm current` prints the version in use.
 
 ```console
-nvm use v14
+$ nvm current
+v22.23.5
 ```
 
-Check out which versions you have installed (includes your system-installed Node if there is one).
+### Listing versions
+
+`nvm list` shows the versions you have installed, oldest first. ▶ marks the version in use, and `system` is your system's Node.
 
 ```console
 $ nvm list
      system
-    v8.17.0 lts/carbon
-    v15.3.0
- ▶ v14.15.1 lts/fermium
-    v18.4.0 latest
+   v20.20.2 lts/iron
+ ▶ v22.23.5 lts/jod
+   v24.22.3 lts/krypton
 ```
 
-Or list all the Node versions up for grabs.
+`nvm list-remote` shows every version you can install, and ✓ marks the versions you have. Both commands take a regular expression to filter the list.
 
 ```console
-nvm list-remote
+nvm list-remote jod
 ```
 
-Need to uninstall a version?
+### Uninstalling versions
+
+`nvm uninstall` deletes a version you have installed.
 
 ```console
-nvm uninstall v15.3.0
+nvm uninstall 20
 ```
 
-## `.nvmrc`
+## The `.nvmrc` file
 
-An `.nvmrc` file is perfect for locking a specific version of Node for different projects. Just create an `.nvmrc` (or `.node-version`) file with a version number or alias, e.g., `latest`, `lts`, `carbon`, in your project's root.
+To pin a project to a Node version, write the version in an `.nvmrc` file at the root of your project. The file can also hold a name, like `lts` or `jod`. nvm.fish reads `.node-version` files too.
 
 ```console
 node --version >.nvmrc
 ```
 
-Then run `nvm install` to install or `nvm use` to activate that version. Works like a charm from anywhere in your project by traversing the directory hierarchy until an `.nvmrc` is found.
+Then run `nvm install` or `nvm use` without a version, from anywhere in the project. nvm.fish looks for the file in the current directory and then in each parent directory.
+
+## Variables
+
+These variables change how nvm.fish works. Set them with `set --universal`, so every shell sees them.
+
+### `nvm_default_version`
+
+The version that new shells switch to. `nvm use default` switches to it in a shell that's already running.
 
 ```console
-nvm install
+set --universal nvm_default_version lts
 ```
 
-## `$nvm_mirror`
+New shells switch to this version before Fish reads `config.fish`, so set it with `set --universal`, not in `config.fish`. The same goes for `nvm_data`, because new shells look for the version there.
 
-Choose a mirror of the Node binaries. Default: https://nodejs.org/dist.
+### `nvm_default_packages`
 
-## `$nvm_default_version`
+npm packages to install globally each time `nvm install` switches to a version.
 
-The `nvm install` command activates the specified Node version only in the current environment. If you want to set the default version for new shells:
-
-```fish
-set --universal nvm_default_version v18.4.0
+```console
+set --universal nvm_default_packages pnpm typescript
 ```
 
-## `$nvm_default_packages`
+### `nvm_data`
 
-Got a list of default packages you want installed every time you install a new Node version?
+Where nvm.fish keeps Node versions. The default is `$XDG_DATA_HOME/nvm`, which is `~/.local/share/nvm` if `XDG_DATA_HOME` isn't set.
 
-```fish
-set --universal nvm_default_packages yarn np
+```console
+set --universal nvm_data ~/.nvm
 ```
 
-## `$nvm_data`
+### `nvm_mirror`
 
-Set where nvm stores Node binaries and related data. Defaults to `$XDG_DATA_HOME/nvm` (~/.local/share/nvm) if unset.
+Where nvm.fish downloads Node from. The default is `https://nodejs.org/dist`.
 
-```fish
-set --global nvm_data ~/.nvm
+### `nvm_arch`
+
+The architecture in the name of the file that nvm.fish downloads, like `x64` in `node-v22.23.5-linux-x64.tar.gz`. nvm.fish works out the architecture of your machine, so you only need `nvm_arch` for a different build. For example, Alpine Linux needs the musl builds of Node, which Node publishes on its unofficial builds site:
+
+```console
+set --universal nvm_mirror https://unofficial-builds.nodejs.org/download/release
+set --universal nvm_arch x64-musl
 ```
 
-## `$nvm_alpha`
+### `nvm_alpha`
 
-Node publishes alpha versions, like `v27.0.0-alpha.0.1.0`, before each new major version. You can install the latest alpha version with `nvm install alpha`, or any alpha version by its number. `latest` and version numbers like `27` skip alpha versions, unless `nvm_alpha` is set.
+Set `nvm_alpha` to include alpha versions in `latest` and in version numbers like `27`. `nvm install 27.0.0` still installs the real 27.0.0, never an alpha version.
 
-```fish
+```console
 set --universal nvm_alpha
 ```
 
-Use `--global` instead to set it in the current shell only. `nvm install 27.0.0` always installs the real 27.0.0, never an alpha version.
-
 ## Acknowledgments
 
-`nvm.fish` was established in 2016 by [**@jorgebucaran**](https://github.com/jorgebucaran) as the go-to Node.js version manager for Fish. It was inspired by the original [**nvm.sh**](https://github.com/nvm-sh/nvm) created by [**@creationix**](https://github.com/creationix) and [**@ljharb**](https://github.com/ljharb). To use the original nvm in Fish, consider [**@FabioAntunes/fish-nvm**](https://github.com/FabioAntunes/fish-nvm) or [**@derekstavis/plugin-nvm**](https://github.com/derekstavis/plugin-nvm). We appreciate all of our contributors! ❤️
+[@jorgebucaran](https://github.com/jorgebucaran) started nvm.fish in 2016. nvm.fish was inspired by [nvm.sh](https://github.com/nvm-sh/nvm), created by [@creationix](https://github.com/creationix) and [@ljharb](https://github.com/ljharb). To use nvm.sh in Fish, try [fish-nvm](https://github.com/FabioAntunes/fish-nvm) or [plugin-nvm](https://github.com/derekstavis/plugin-nvm). Thank you to all our contributors!
 
 ## License
 
