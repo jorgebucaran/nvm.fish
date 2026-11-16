@@ -3,7 +3,7 @@ function _nvm_index_update --description="Download the list of available Node ve
 
     command mkdir -p $nvm_data
 
-    set --local index (command curl -q --fail --location --silent $nvm_mirror/index.tab)
+    set --local index (command curl -q --compressed --fail --location --silent $nvm_mirror/index.tab)
 
     if test $status -ne 0
         echo "nvm: Can't update index, host unavailable: \"$nvm_mirror\"" >&2
