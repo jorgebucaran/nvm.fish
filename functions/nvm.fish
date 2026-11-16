@@ -14,7 +14,7 @@ function nvm --description "Node version manager"
 
     if ! set --query ver[1] && contains -- "$cmd" install use
         for file in .nvmrc .node-version
-            if set file (_nvm_find_up $PWD $file) && read ver <$file
+            if set file (_nvm_find_up $PWD $file) && string trim <$file | read ver
                 break
             end
         end
