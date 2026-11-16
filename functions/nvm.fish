@@ -177,7 +177,7 @@ function nvm --description "Node version manager"
         case current
             _nvm_current
         case ls list
-            _nvm_list | _nvm_list_format (_nvm_current) $argv[2]
+            _nvm_list | _nvm_list_format "$argv[2]" (_nvm_current)
         case lsr {ls,list}-remote
             _nvm_index_update || return
             for line in (_nvm_index)
@@ -186,7 +186,7 @@ function nvm --description "Node version manager"
                 else
                     echo $line
                 end
-            end | _nvm_list_format (_nvm_current) $argv[2]
+            end | _nvm_list_format "$argv[2]" (_nvm_current)
         case \*
             echo "nvm: Unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
             return 1
@@ -215,7 +215,7 @@ function _nvm_version_match --argument-names ver
     end
 end
 
-function _nvm_list_format --argument-names current regex
+function _nvm_list_format --argument-names regex current
     read --null --local input
     set --local lines (string split --no-empty \n -- $input | string match --entire --regex -- "(?n)$regex")
     set --query lines[1] || return
