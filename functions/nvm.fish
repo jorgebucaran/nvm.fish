@@ -216,18 +216,19 @@ function _nvm_version_match --argument-names ver
 end
 
 function _nvm_list_format --argument-names current regex
-    command awk -v current="$current" -v regex="$regex" '
-        $0 ~ regex {
-            aliases[versions[i++] = $1] = substr($0, length($1) + 2)
-            pad = (n = length($1)) > pad ? n : pad
-        }
-        END {
-            if (!i) exit 1
-            while (i--)
-                printf((current == versions[i] ? " ▶ " : "   ") "%"pad"s %s\n",
-                    versions[i], aliases[versions[i]])
-        }
-    '
+    read --null --local input
+    set --local lines (string split --no-empty \n -- $input | string match --entire --regex -- "(?n)$regex")
+    set --query lines[1] || return
+
+    set --local versions (string split --fields 1 " " -- $lines)
+    set --local width (string length -- (string pad -- $versions)[1])
+
+    for line in $lines[-1..1]
+        set --local columns (string split --max 1 " " -- $line)
+        set --local marker "   "
+        test "$columns[1]" = "$current" && set marker " ▶ "
+        printf "%s%"$width"s %s\n" $marker $columns[1] "$columns[2]"
+    end
 end
 
 function _nvm_current
