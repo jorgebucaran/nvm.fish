@@ -1,4 +1,6 @@
 function _nvm_index_update --description="Download the list of available Node versions"
+    set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
+
     command mkdir -p $nvm_data
 
     set --local index (command curl -q --fail --location --silent $nvm_mirror/index.tab)

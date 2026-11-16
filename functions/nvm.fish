@@ -1,3 +1,6 @@
+set --query XDG_DATA_HOME || set --local XDG_DATA_HOME ~/.local/share
+set --query nvm_data || set --global nvm_data $XDG_DATA_HOME/nvm
+
 function nvm --description "Node version manager"
     argparse --ignore-unknown s/silent -- $argv || return
 
@@ -102,6 +105,7 @@ function nvm --description "Node version manager"
                 end
 
                 set --query nvm_arch && set arch $nvm_arch
+                set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
 
                 set --local dir "node-$ver-$os-$arch"
                 set --local url $nvm_mirror/$ver/$dir.$ext
