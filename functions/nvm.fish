@@ -200,12 +200,11 @@ function nvm --description "Node version manager"
 end
 
 function _nvm_find_up --argument-names path file
-    if test -e "$path/$file"
-        echo $path/$file
-    else
-        test ! -z "$path" || return
-        _nvm_find_up (string replace --regex -- '/[^/]*$' "" $path) $file
+    while ! test -e "$path/$file"
+        set path (string replace --regex -- '/[^/]*$' "" $path) || return
     end
+
+    echo $path/$file
 end
 
 function _nvm_version_match --argument-names ver
