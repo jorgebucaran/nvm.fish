@@ -132,7 +132,7 @@ function nvm --description "Node version manager"
                 end
             end
 
-            if test $ver != "$nvm_current_version"
+            if ! contains -- $ver (_nvm_current)
                 set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
                 _nvm_version_activate $ver
 
@@ -150,7 +150,7 @@ function nvm --description "Node version manager"
                 return 1
             end
 
-            if test $ver != "$nvm_current_version"
+            if ! contains -- $ver (_nvm_current)
                 set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
                 test $ver != system && _nvm_version_activate $ver
             end
@@ -234,9 +234,9 @@ function _nvm_list_format --argument-names regex current
 end
 
 function _nvm_current
-    command --search --quiet node || return
+    set --local node (command --search node) || return
 
-    if set --query nvm_current_version
+    if set --query nvm_current_version && test "$node" = "$nvm_data/$nvm_current_version/bin/node"
         echo $nvm_current_version
     else
         echo system
