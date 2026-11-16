@@ -171,7 +171,7 @@ function nvm --description "Node version manager"
                 return 1
             end
 
-            set --query _flag_silent || printf "Uninstalling Node %s %s\n" $ver (string replace ~ \~ "$nvm_data/$ver/bin/node")
+            set --query _flag_silent || printf "Uninstalling Node %s %s\n" $ver (_nvm_unexpand_tilde "$nvm_data/$ver/bin/node")
 
             _nvm_version_deactivate $ver
 
@@ -248,9 +248,14 @@ function _nvm_node_info
         set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
     set --query npm_package_json[1] || set --local npm_version (set --query npm[1] && command $npm --version)
 
-    command node --eval "
+    _nvm_unexpand_tilde (command node --eval "
         console.log(process.version)
         console.log(process.argv[1] ? require(process.argv[1]).version : process.argv[2])
         console.log(process.execPath)
-    " "$npm_package_json" "$npm_version" | string replace --regex -- '^'(string escape --style=regex -- $HOME)/ \~/
+    " "$npm_package_json" "$npm_version")
+end
+
+function _nvm_unexpand_tilde
+    set --local home (string escape --style=regex -- ~)
+    string replace --regex -- "^$home/" \~/ $argv
 end
