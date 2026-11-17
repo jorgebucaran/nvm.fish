@@ -2,13 +2,13 @@
 
 > A Node version manager for [Fish](https://fishshell.com), the friendly interactive shell.
 
-Different projects need different versions of Node. nvm.fish installs as many versions as you need and switches between them, one shell at a time, so you can sail from project to project without touching your system's Node.
+Different projects need different versions of Node. nvm.fish installs and switches between them, shell by shell, so you can sail from project to project without touching your system's Node.
 
 nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github.com/nvm-sh/nvm) or Bash to use it.
 
-- Completes commands and versions with Tab
+- Completes commands and versions with <kbd>Tab</kbd>
 - Reads `.nvmrc` and `.node-version` files
-- Follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir-spec/latest/) spec
+- Follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/) spec
 - No special setup required
 
 ## Installation
@@ -29,13 +29,15 @@ fisher install jorgebucaran/nvm.fish
 nvm install lts
 ```
 
-`latest` is the newest version, and `lts` is the newest version with [long-term support](https://nodejs.org/en/about/previous-releases). Each LTS release line has a codename too, like `jod` for Node 22. The codename means the newest version in that line.
+`lts` is the newest version with [long-term support](https://nodejs.org/en/about/previous-releases). Each LTS release line has a codename too, like `jod` for Node 22. The codename means the newest version in that line.
 
 ```console
 nvm install jod
 ```
 
-You can also give a version number. A partial number like `22` means the newest 22.x.x version, and a full number like `22.11.0` means that version exactly. The `v` in front is optional.
+`latest` is the newest version of Node, LTS or not.
+
+You can also give a version number. A partial number like `22` means the newest 22.x.x version, and a full number like `22.11.0` means that version exactly. A `v` in front is optional.
 
 ```console
 nvm install 22
@@ -43,7 +45,7 @@ nvm install 22
 
 If you already have the version, `nvm install` switches to it without downloading it again.
 
-Node also publishes alpha versions, early builds of the next major version. `nvm install alpha` installs the newest alpha version. `latest` and version numbers skip alpha versions, unless you set [`nvm_alpha`](#nvm_alpha).
+Node also publishes [alpha versions](https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule#about-the-alpha-channel), early builds of the next major version. `nvm install alpha` installs the newest alpha version. `latest` and version numbers skip alpha versions, unless you set [`nvm_alpha`](#nvm_alpha).
 
 ### Switching versions
 
@@ -94,7 +96,7 @@ To pin a project to a Node version, write the version in an `.nvmrc` file at the
 node --version >.nvmrc
 ```
 
-Then run `nvm install` or `nvm use` without a version, from anywhere in the project. nvm.fish looks for the file in the current directory and then in each parent directory.
+Then run `nvm install` or `nvm use` without a version, from anywhere in the project. nvm.fish looks for the file in the current directory and then in each parent directory, until it finds one.
 
 ### Switching versions automatically
 
@@ -122,7 +124,7 @@ The version that new shells switch to. `nvm use default` switches to it in a she
 set --universal nvm_default_version lts
 ```
 
-New shells switch to this version before Fish reads `config.fish`, so set it with `set --universal`, not in `config.fish`. The same goes for `nvm_data`, because new shells look for the version there.
+New shells switch to this version before Fish reads `config.fish`, so set it interactively. If you change [`nvm_data`](#nvm_data), set it interactively too, because new shells need it to find the default version.
 
 ### `nvm_default_packages`
 
@@ -135,10 +137,6 @@ set --universal nvm_default_packages pnpm typescript
 ### `nvm_data`
 
 Where nvm.fish keeps Node versions. The default is `$XDG_DATA_HOME/nvm`, which is `~/.local/share/nvm` if `XDG_DATA_HOME` isn't set.
-
-```console
-set --universal nvm_data ~/.nvm
-```
 
 ### `nvm_mirror`
 
@@ -160,10 +158,6 @@ Set `nvm_alpha` to include alpha versions in `latest` and in version numbers lik
 ```console
 set --universal nvm_alpha
 ```
-
-## Acknowledgments
-
-[@jorgebucaran](https://github.com/jorgebucaran) started nvm.fish in 2016. nvm.fish was inspired by [nvm.sh](https://github.com/nvm-sh/nvm), created by [@creationix](https://github.com/creationix) and [@ljharb](https://github.com/ljharb). To use nvm.sh in Fish, try [fish-nvm](https://github.com/FabioAntunes/fish-nvm) or [plugin-nvm](https://github.com/derekstavis/plugin-nvm). Thank you to all our contributors!
 
 ## License
 
