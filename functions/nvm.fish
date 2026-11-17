@@ -141,9 +141,9 @@ function nvm --description "Node version manager"
                 _nvm_version_activate $ver
 
                 set --query nvm_default_packages[1] && command npm install --global $_flag_silent $nvm_default_packages
-            end
 
-            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+                set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            end
         case use
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
@@ -157,9 +157,9 @@ function nvm --description "Node version manager"
             if ! contains -- $ver (_nvm_current)
                 set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
                 test $ver != system && _nvm_version_activate $ver
-            end
 
-            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+                set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            end
         case uninstall
             if test -z "$ver"
                 echo "nvm: Not enough arguments for command: \"$cmd\"" >&2

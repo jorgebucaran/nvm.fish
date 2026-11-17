@@ -96,6 +96,20 @@ node --version >.nvmrc
 
 Then run `nvm install` or `nvm use` without a version, from anywhere in the project. nvm.fish looks for the file in the current directory and then in each parent directory.
 
+### Switching versions automatically
+
+nvm.fish doesn't switch versions when you change directories. To switch each time you `cd` into a project, save this function in `~/.config/fish/conf.d/nvm_auto_use.fish` and open a new shell:
+
+```fish
+function nvm_auto_use --on-variable PWD
+    nvm use 2>/dev/null
+end
+
+nvm_auto_use
+```
+
+Fish runs the function each time you change directories. `nvm use` switches to the version in the nearest `.nvmrc` file. If there's no `.nvmrc` file, or if the project's version isn't installed, the shell keeps its version and `2>/dev/null` hides the error. `nvm_auto_use` at the end runs the function when the shell starts, so a shell that opens inside a project switches too.
+
 ## Variables
 
 These variables change how nvm.fish works. Set them with `set --universal`, so every shell sees them.
