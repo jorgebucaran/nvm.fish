@@ -1,0 +1,17 @@
+#!/usr/bin/env fish
+
+set --local fixtures (status dirname)/../fixtures
+set --local path (string replace -- https:// "" $argv[-1])
+set --local host (string split --fields 1 / -- $path)
+
+if test -f $fixtures/$path
+    command cat $fixtures/$path
+else if test -d $fixtures/$path
+    command tar -czf - -C $fixtures/$path .
+else if ! test -d $fixtures/$host
+    exit 6
+else if contains -- --fail $argv
+    exit 22
+else
+    echo "404 Not Found"
+end

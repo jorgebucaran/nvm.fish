@@ -1,0 +1,3 @@
+#!/usr/bin/env fish
+
+printf "%s\n" v26.13.1 $argv[4] (status filename)

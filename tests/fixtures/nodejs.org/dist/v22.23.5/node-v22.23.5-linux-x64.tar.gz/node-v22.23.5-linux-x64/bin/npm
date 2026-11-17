@@ -1,0 +1,7 @@
+#!/usr/bin/env fish
+
+if test "$argv" = --version
+    echo 10.9.9
+else
+    echo npm $argv
+end
