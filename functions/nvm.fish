@@ -189,7 +189,7 @@ function nvm --description "Node version manager"
 
             set --local index (_nvm_index)
 
-            for line in (_nvm_list)
+            for line in (_nvm_installed $index)
                 set --local i (contains --index -- $line $index) && set index[$i] "$line ✓"
             end
 
