@@ -230,10 +230,10 @@ function _nvm_list_format --argument-names regex current
     set --local width (string length -- (string pad -- $versions)[1])
 
     for line in $lines[-1..1]
-        set --local columns (string split --max 1 " " -- $line)
+        string match --quiet --regex -- '^(?<ver>\S+)(?<tags>.*)' $line
         set --local marker "   "
-        test "$columns[1]" = "$current" && set marker " ▶ "
-        printf "%s%"$width"s %s\n" $marker $columns[1] "$columns[2]"
+        test "$ver" = "$current" && set marker " ▶ "
+        printf "%s%"$width"s%s\n" $marker $ver $tags
     end
 end
 
