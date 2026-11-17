@@ -12,14 +12,14 @@ function nvm --description="Node version manager"
         return 1
     end
 
-    if ! set --query ver[1] && contains -- "$cmd" install use
+    if test -z "$ver" && contains -- "$cmd" install use
         for name in .nvmrc .node-version
             if set file (_nvm_find_up $PWD $name) && string trim <$file | read ver
                 break
             end
         end
 
-        if ! set --query ver[1]
+        if test -z "$ver"
             echo "nvm: Invalid version or missing \".nvmrc\" file" >&2
             return 1
         end

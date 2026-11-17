@@ -16,6 +16,6 @@ complete --command nvm --exclusive --condition __fish_use_subcommand --arguments
 complete --command nvm --exclusive --condition "__fish_seen_subcommand_from uninstall" --arguments "(
     _nvm_list | string split ' ' | string match --invert system
 )"
-complete --command nvm --exclusive --condition "__fish_seen_subcommand_from use uninstall" --arguments "(
-    set --query nvm_default_version && echo default
-)"
+complete --command nvm --exclusive --condition "__fish_seen_subcommand_from use uninstall" --arguments '(
+    test -n "$nvm_default_version" && echo default
+)'
