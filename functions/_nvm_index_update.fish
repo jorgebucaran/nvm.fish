@@ -3,15 +3,15 @@ function _nvm_index_update --description="Download the list of available Node ve
 
     command mkdir -p $nvm_data
 
-    set --local index (command curl -q --compressed --fail --location --silent $nvm_mirror/index.tab)
+    set --local table (command curl -q --compressed --fail --location --silent $nvm_mirror/index.tab)
 
     if test $status -ne 0
         echo "nvm: Can't update index, host unavailable: \"$nvm_mirror\"" >&2
         return 1
     end
 
-    for line in $index[2..-1]
-        set --local columns (string split \t -- $line)
+    for row in $table[2..-1]
+        set --local columns (string split \t -- $row)
         test $columns[1] = v0.9.12 && break
 
         if test "$columns[10]" = -

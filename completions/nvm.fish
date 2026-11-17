@@ -1,6 +1,6 @@
 complete --command nvm --exclusive
-complete --command nvm --exclusive --long version --description "Print version"
-complete --command nvm --exclusive --long help --description "Print help"
+complete --command nvm --exclusive --long version --description "Print the version of nvm"
+complete --command nvm --exclusive --long help --description "Print this help message"
 complete --command nvm --long silent --description "Suppress standard output"
 
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments install --description "Download and activate the specified Node version"

@@ -1,7 +1,7 @@
 set --query XDG_DATA_HOME || set --local XDG_DATA_HOME ~/.local/share
 set --query nvm_data || set --global nvm_data $XDG_DATA_HOME/nvm
 
-function nvm --description "Node version manager"
+function nvm --description="Node version manager"
     argparse --ignore-unknown s/silent -- $argv || return
 
     set --local cmd $argv[1]
@@ -13,8 +13,8 @@ function nvm --description "Node version manager"
     end
 
     if ! set --query ver[1] && contains -- "$cmd" install use
-        for file in .nvmrc .node-version
-            if set file (_nvm_find_up $PWD $file) && string trim <$file | read ver
+        for name in .nvmrc .node-version
+            if set file (_nvm_find_up $PWD $name) && string trim <$file | read ver
                 break
             end
         end
@@ -32,7 +32,7 @@ function nvm --description "Node version manager"
             echo "nvm, version 2.2.18"
         case "" -h --help
             echo "Usage: nvm install <version>    Download and activate the specified Node version"
-            echo "       nvm install              Install the version specified in the nearest .nvmrc file"
+            echo "       nvm install              Download and activate the version specified in the nearest .nvmrc file"
             echo "       nvm use <version>        Activate the specified Node version in the current shell"
             echo "       nvm use                  Activate the version specified in the nearest .nvmrc file"
             echo "       nvm list                 List installed Node versions"
