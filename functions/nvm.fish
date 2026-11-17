@@ -186,13 +186,14 @@ function nvm --description "Node version manager"
             _nvm_list | _nvm_list_format "$argv[2]" (_nvm_current)
         case lsr {ls,list}-remote
             _nvm_index_update || return
-            for line in (_nvm_index)
-                if test -d $nvm_data/(string split " " -- $line)[1]
-                    echo "$line ✓"
-                else
-                    echo $line
-                end
-            end | _nvm_list_format "$argv[2]" (_nvm_current)
+
+            set --local index (_nvm_index)
+
+            for line in (_nvm_list)
+                set --local i (contains --index -- $line $index) && set index[$i] "$line ✓"
+            end
+
+            string join \n -- $index | _nvm_list_format "$argv[2]" (_nvm_current)
         case \*
             echo "nvm: Unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
             return 1
