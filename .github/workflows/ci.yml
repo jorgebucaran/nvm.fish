@@ -17,6 +17,5 @@ jobs:
       - run: ${{ matrix.install }}
       - run: |
           curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
-          fisher install jorgebucaran/fishtape@next
-          fishtape tests/*.fish
+          fisher install jorgebucaran/fishtape@next && fishtape tests/*.fish
         shell: fish {0}
