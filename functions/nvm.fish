@@ -117,7 +117,7 @@ function nvm --description="Node version manager"
                     echo -e "Downloading \x1b[4m$url\x1b[24m\x1b[7m"
                 end
 
-                command curl -q $_flag_silent --progress-bar --location $url |
+                command curl --disable $_flag_silent --progress-bar --location $url |
                     command $tarcmd --extract --gzip --directory $nvm_data/$ver 2>/dev/null
 
                 if test "$pipestatus" != "0 0"

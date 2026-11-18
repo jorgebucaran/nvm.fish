@@ -3,7 +3,7 @@ function _nvm_index_update --description="Download the Node index"
 
     command mkdir -p $nvm_data
 
-    set --local table (command curl -q --compressed --fail --location --silent $nvm_mirror/index.tab)
+    set --local table (command curl --disable --compressed --fail --location --silent $nvm_mirror/index.tab)
 
     if test $status -ne 0
         echo "nvm: Can't download the Node index, host unavailable: \"$nvm_mirror\"" >&2
