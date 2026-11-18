@@ -114,7 +114,7 @@ Fish runs the function each time you change directories. `nvm use` switches to t
 
 ## Variables
 
-These variables change how nvm.fish works. Set them with `set --universal`, so every shell sees them.
+These variables change how nvm.fish works. Set them with `set --universal`, so new shells see them.
 
 ### `nvm_default_version`
 
