@@ -1,6 +1,6 @@
 complete --command nvm --exclusive
-complete --command nvm --exclusive --short v --long version --description "Display version"
-complete --command nvm --exclusive --short h --long help --description "Display help"
+complete --command nvm --short v --long version --description "Display version"
+complete --command nvm --short h --long help --description "Display help"
 complete --command nvm --short s --long silent --description "Suppress standard output"
 
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments install --description "Download and switch to the specified Node version"
