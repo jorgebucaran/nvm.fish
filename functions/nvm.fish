@@ -7,8 +7,8 @@ function nvm --description="Node version manager"
     set --local cmd $argv[1]
     set --local ver $argv[2]
 
-    if set --query _flag_silent && ! set --query cmd[1]
-        echo "nvm: Version number not specified (see nvm -h for usage)" >&2
+    if set --query _flag_silent && test -z "$cmd"
+        echo "nvm: Command not specified (see nvm -h for usage)" >&2
         return 1
     end
 
