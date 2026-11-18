@@ -62,7 +62,7 @@ function nvm --description="Node version manager"
 
             _nvm_index | string match --entire --regex -- (_nvm_version_match $ver) | read ver alias
 
-            if ! set --query ver[1]
+            if test -z "$ver"
                 echo "nvm: Invalid version number or name: \"$their_version\"" >&2
                 return 1
             end
@@ -149,7 +149,7 @@ function nvm --description="Node version manager"
 
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
-            if ! set --query ver[1]
+            if test -z "$ver"
                 echo "nvm: Can't use Node \"$their_version\", version must be installed first" >&2
                 return 1
             end
@@ -170,7 +170,7 @@ function nvm --description="Node version manager"
 
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
-            if ! set --query ver[1]
+            if test -z "$ver"
                 echo "nvm: Can't uninstall Node \"$their_version\", version isn't installed" >&2
                 return 1
             end
