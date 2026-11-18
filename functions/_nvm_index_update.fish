@@ -1,4 +1,4 @@
-function _nvm_index_update --description="Download the list of available Node versions"
+function _nvm_index_update --description="Download the Node index"
     set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
 
     command mkdir -p $nvm_data
@@ -6,7 +6,7 @@ function _nvm_index_update --description="Download the list of available Node ve
     set --local table (command curl -q --compressed --fail --location --silent $nvm_mirror/index.tab)
 
     if test $status -ne 0
-        echo "nvm: Can't update index, host unavailable: \"$nvm_mirror\"" >&2
+        echo "nvm: Can't download the Node index, host unavailable: \"$nvm_mirror\"" >&2
         return 1
     end
 

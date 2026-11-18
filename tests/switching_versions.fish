@@ -35,4 +35,4 @@ nvm use system >/dev/null
 set --erase PATH[-1]
 
 nvm use system &>/dev/null
-@test "use system fails if there is no system Node" $status -eq 1
+@test "use system fails if your system has no Node" $status -eq 1

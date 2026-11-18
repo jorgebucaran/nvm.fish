@@ -17,13 +17,13 @@ nvm install 22 >/dev/null
 
 @test "list filters versions with a regular expression" "$(nvm list jod)" = " ▶ v22.23.5 lts/jod"
 
-@test "list-remote checks the versions you have" "$(nvm list-remote jod)" = "\
+@test "list-remote marks the versions you have" "$(nvm list-remote jod)" = "\
    v22.11.0 lts/jod
  ▶ v22.23.5 lts/jod ✓"
 
 set --append PATH (status dirname)/fixtures/system
 
-@test "list shows the system Node first" "$(nvm list)" = "\
+@test "list shows your system's Node first" "$(nvm list)" = "\
      system
    v20.20.2 lts/iron
  ▶ v22.23.5 lts/jod

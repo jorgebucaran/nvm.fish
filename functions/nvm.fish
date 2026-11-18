@@ -31,14 +31,15 @@ function nvm --description="Node version manager"
         case -v --version
             echo "nvm, version 2.2.18"
         case "" -h --help
-            echo "Usage: nvm install <version>    Download and activate the specified Node version"
-            echo "       nvm install              Download and activate the version specified in the nearest .nvmrc file"
-            echo "       nvm use <version>        Activate the specified Node version in the current shell"
-            echo "       nvm use                  Activate the version specified in the nearest .nvmrc file"
+            echo "Usage: nvm install <version>    Download and switch to the specified Node version"
+            echo "       nvm install              Download and switch to the version in the nearest .nvmrc file"
+            echo "       nvm use <version>        Switch the current shell to the specified Node version"
+            echo "       nvm use                  Switch the current shell to the version in the nearest .nvmrc file"
             echo "       nvm list                 List installed Node versions"
+            echo "       nvm list <regex>         List installed Node versions matching a regular expression"
             echo "       nvm list-remote          List available Node versions to install"
-            echo "       nvm list-remote <regex>  List Node versions matching a given regex pattern"
-            echo "       nvm current              Print the currently-active Node version"
+            echo "       nvm list-remote <regex>  List available Node versions matching a regular expression"
+            echo "       nvm current              Print the Node version in use"
             echo "       nvm uninstall <version>  Uninstall the specified Node version"
             echo "Options:"
             echo "       -s, --silent             Suppress standard output"
@@ -46,16 +47,16 @@ function nvm --description="Node version manager"
             echo "       -h, --help               Display help"
             echo "Variables:"
             echo "       nvm_arch                 Override architecture, e.g. x64-musl"
-            echo "       nvm_mirror               Use a mirror for downloading Node binaries"
+            echo "       nvm_mirror               Use a mirror for downloading Node"
             echo "       nvm_default_version      Set the default version for new shells"
-            echo "       nvm_default_packages     Install a list of packages every time a Node version is installed"
-            echo "       nvm_data                 Set a custom directory for storing nvm data"
+            echo "       nvm_default_packages     Install npm packages globally each time nvm install switches to a version"
+            echo "       nvm_data                 Set the directory where nvm keeps Node versions"
             echo "       nvm_alpha                Include alpha versions in latest and version numbers"
             echo "Examples:"
-            echo "       nvm install latest       Install the latest version of Node"
-            echo "       nvm install alpha        Install the latest alpha version of Node"
-            echo "       nvm use 14.15.1          Use Node version 14.15.1"
-            echo "       nvm use system           Activate the system's Node version"
+            echo "       nvm install latest       Install the newest version of Node"
+            echo "       nvm install alpha        Install the newest alpha version of Node"
+            echo "       nvm use 14.15.1          Switch to Node version 14.15.1"
+            echo "       nvm use system           Switch to your system's Node"
 
         case install
             _nvm_index_update
@@ -63,7 +64,7 @@ function nvm --description="Node version manager"
             _nvm_index | string match --entire --regex -- (_nvm_version_match $ver) | read ver alias
 
             if ! set --query ver[1]
-                echo "nvm: Invalid version number or alias: \"$their_version\"" >&2
+                echo "nvm: Invalid version number or name: \"$their_version\"" >&2
                 return 1
             end
 
@@ -114,7 +115,7 @@ function nvm --description="Node version manager"
 
                 if ! set --query _flag_silent
                     echo -e "Installing Node \x1b[1m$ver\x1b[22m $alias"
-                    echo -e "Fetching \x1b[4m$url\x1b[24m\x1b[7m"
+                    echo -e "Downloading \x1b[4m$url\x1b[24m\x1b[7m"
                 end
 
                 command curl -q $_flag_silent --progress-bar --location $url |
@@ -171,7 +172,7 @@ function nvm --description="Node version manager"
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
             if ! set --query ver[1]
-                echo "nvm: Node version not installed or invalid: \"$their_version\"" >&2
+                echo "nvm: Can't uninstall Node \"$their_version\", version isn't installed" >&2
                 return 1
             end
 

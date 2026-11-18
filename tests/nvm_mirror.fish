@@ -14,5 +14,6 @@ set --global nvm_mirror https://nodejs.org/missing
 set index "$(command cat $nvm_data/.index)"
 
 nvm list-remote &>/dev/null
-@test "list-remote fails if the mirror has no index" $status -eq 1
-@test "list-remote leaves the old index alone if the mirror has no index" "$(command cat $nvm_data/.index)" = $index
+@test "list-remote fails if the mirror has no Node index" $status -eq 1
+@test "list-remote leaves the old Node index alone if the mirror has no Node index" \
+    "$(command cat $nvm_data/.index)" = $index
