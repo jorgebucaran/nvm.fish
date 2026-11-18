@@ -1,22 +1,22 @@
 name: CI
 
-on: push
+on: [push, pull_request]
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            install: sudo add-apt-repository --yes ppa:fish-shell/release-4 && sudo apt-get install --yes fish
+          - os: macos-latest
+            install: brew install fish
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
-      - name: Install Fish
-        run: |
-          sudo apt-add-repository -yn ppa:fish-shell/release-3
-          sudo apt-get update
-          sudo apt-get install -y fish
-
-      - name: Install Tools
-        run: |
-          curl -sL https://git.io/fisher | source
-          fisher install $GITHUB_WORKSPACE jorgebucaran/fishtape
-          fishtape tests/*
+      - run: ${{ matrix.install }}
+      - run: |
+          curl -sL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+          fisher install jorgebucaran/fishtape@next
+          fishtape tests/*.fish
         shell: fish {0}
