@@ -41,6 +41,6 @@ nvm install alpha >/dev/null
 @test "install alpha installs the newest alpha version" (nvm current) = v27.0.0-alpha.0.1.0
 @test "install prints nothing if the version is already in use" -z "$(nvm install alpha)"
 
-set --global nvm_mirror https://unreachable.example
-nvm install lts &>/dev/null
+set --global nvm_mirror https://nodejs.org/index-only
+nvm install lts >/dev/null
 @test "install switches to a version you have without downloading it" (nvm current) = v26.13.1

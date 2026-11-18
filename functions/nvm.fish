@@ -58,7 +58,7 @@ function nvm --description="Node version manager"
             echo "       nvm use 14.15.1          Switch to Node version 14.15.1"
             echo "       nvm use system           Switch to your system's Node"
         case install
-            _nvm_index_update
+            _nvm_index_update || return
 
             _nvm_index | string match --entire --regex -- (_nvm_version_match $ver) | read ver alias
 
