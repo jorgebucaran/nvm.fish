@@ -122,7 +122,7 @@ function nvm --description="Node version manager"
 
                 if test "$pipestatus" != "0 0"
                     command rm -rf $nvm_data/$ver
-                    echo -e "\033[F\33[2K\x1b[0mnvm: Invalid mirror or host unavailable: \"$url\"" >&2
+                    echo -e "\033[F\33[2K\x1b[0mnvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
                     return 1
                 end
 
