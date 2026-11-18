@@ -27,7 +27,6 @@ Now using Node v22.23.5 (npm 10.9.9) $nvm_data/v22.23.5/bin/node
 v22.23.5"
 
 cd $TMPDIR/project/src
-
 @test "nvm_auto_use switches a shell that opens inside a project" "$(fish --command "nvm current")" = "\
 Now using Node v22.23.5 (npm 10.9.9) $nvm_data/v22.23.5/bin/node
 v22.23.5"

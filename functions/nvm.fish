@@ -57,7 +57,6 @@ function nvm --description="Node version manager"
             echo "       nvm install alpha        Install the newest alpha version of Node"
             echo "       nvm use 14.15.1          Switch to Node version 14.15.1"
             echo "       nvm use system           Switch to your system's Node"
-
         case install
             _nvm_index_update
 

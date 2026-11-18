@@ -22,7 +22,6 @@ nvm install 22 >/dev/null
  ▶ v22.23.5 lts/jod ✓"
 
 set --append PATH (status dirname)/fixtures/system
-
 @test "list shows your system's Node first" "$(nvm list)" = "\
      system
    v20.20.2 lts/iron

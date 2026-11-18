@@ -27,12 +27,10 @@ nvm use 20 >/dev/null
 @test "current prints the version in use" "$(nvm current)" = v22.23.5
 
 set --append PATH (status dirname)/fixtures/system
-
 nvm use system >/dev/null
 @test "use system switches to the Node installed without nvm.fish" (nvm current) = system
 @test "use system takes nvm.fish's version off PATH" (command --search node) = (status dirname)/fixtures/system/node
 
 set --erase PATH[-1]
-
 nvm use system &>/dev/null
 @test "use system fails if your system has no Node" $status -eq 1
