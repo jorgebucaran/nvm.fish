@@ -250,7 +250,7 @@ end
 function _nvm_node_info
     set --local npm (command --search npm) &&
         set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
-    set --query npm_package_json[1] || set --local npm_version (set --query npm[1] && command $npm --version)
+    test -n "$npm_package_json" || set --local npm_version (test -n "$npm" && command $npm --version)
 
     _nvm_unexpand_tilde (command node --eval "
         console.log(process.version)
