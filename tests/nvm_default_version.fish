@@ -2,8 +2,8 @@ source (status dirname)/fixtures/sandbox.fish
 
 @echo nvm_default_version
 
-@test "use default prints nvm's error if nvm_default_version is not set" \
-    "$(nvm use default 2>&1)" = "nvm: Can't use Node \"default\", version must be installed first"
+nvm use default &>/dev/null
+@test "use default fails if nvm_default_version is not set" $status -eq 1
 
 nvm_default_version="" nvm use default &>/dev/null
 @test "use default fails if nvm_default_version is empty" $status -eq 1

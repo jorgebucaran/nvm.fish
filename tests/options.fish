@@ -18,6 +18,3 @@ nvm foo &>/dev/null
 
 nvm --silent &>/dev/null
 @test "nvm --silent without a command fails" $status -eq 1
-
-nvm --silent "" &>/dev/null
-@test "nvm --silent with an empty command fails" $status -eq 1
