@@ -109,6 +109,7 @@ function nvm --description="Node version manager"
 
                 set --local dir "node-$ver-$os-$arch"
                 set --local url $nvm_mirror/$ver/$dir.$ext
+                set --local archive $nvm_data/$ver/$dir.$ext
                 set --local progress --silent
 
                 command mkdir -p $nvm_data/$ver
@@ -120,17 +121,24 @@ function nvm --description="Node version manager"
                     echo "Downloading $url"
                 end >&2
 
-                command curl --disable $progress --location $url |
-                    command $tarcmd --extract --gzip --directory $nvm_data/$ver 2>/dev/null
+                set --local http_code (command curl --disable --fail --location $progress --output $archive --write-out "%{http_code}" $url)
+                set --local error (_nvm_download_error $status $http_code)
 
-                if test "$pipestatus" != "0 0"
+                test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
+
+                if test -n "$error"
                     command rm -rf $nvm_data/$ver
-                    test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
-                    echo "nvm: cannot download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
+                    echo "nvm: cannot download Node $ver: \"$url\" ($error)" >&2
                     return 1
                 end
 
-                test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
+                if ! command $tarcmd --extract --gzip --directory $nvm_data/$ver --file $archive 2>/dev/null
+                    command rm -rf $nvm_data/$ver
+                    echo "nvm: cannot extract Node $ver" >&2
+                    return 1
+                end
+
+                command rm $archive
 
                 if test "$os" = win
                     command mv $nvm_data/$ver/$dir $nvm_data/$ver/bin
