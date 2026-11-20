@@ -14,7 +14,7 @@ nvm install 22 >/dev/null
 @test "nvm without a command displays the help" "$(nvm)" = "$(nvm --help)"
 
 nvm foo &>/dev/null
-@test "nvm fails with an unknown command" $status -eq 1
+@test "nvm fails with an unknown command" $status -eq 2
 
 nvm --silent &>/dev/null
-@test "nvm --silent without a command fails" $status -eq 1
+@test "nvm --silent without a command fails" $status -eq 2

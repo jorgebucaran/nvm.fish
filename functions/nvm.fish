@@ -9,7 +9,7 @@ function nvm --description="Node version manager"
 
     if set --query _flag_silent && test -z "$cmd"
         echo "nvm: command not specified (see nvm -h for usage)" >&2
-        return 1
+        return 2
     end
 
     if test -z "$ver" && contains -- "$cmd" install use
@@ -21,7 +21,7 @@ function nvm --description="Node version manager"
 
         if test -z "$ver"
             echo "nvm: invalid version or missing \".nvmrc\" file" >&2
-            return 1
+            return 2
         end
     end
 
@@ -167,7 +167,7 @@ function nvm --description="Node version manager"
         case uninstall
             if test -z "$ver"
                 echo "nvm: not enough arguments for command: \"$cmd\"" >&2
-                return 1
+                return 2
             end
 
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
@@ -200,7 +200,7 @@ function nvm --description="Node version manager"
             string join \n -- $index | _nvm_list_format "$argv[2]" (_nvm_current)
         case \*
             echo "nvm: unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
-            return 1
+            return 2
     end
 end
 

@@ -16,7 +16,7 @@ nvm use 18 &>/dev/null
 cd $TMPDIR
 nvm use 20 >/dev/null
 nvm use "" &>/dev/null
-@test "use fails with an empty version and no .nvmrc" $status -eq 1
+@test "use fails with an empty version and no .nvmrc" $status -eq 2
 @test "use keeps the version in use with an empty version and no .nvmrc" (nvm current) = v20.20.2
 
 nvm use 20 >/dev/null
