@@ -180,7 +180,7 @@ function nvm --description="Node version manager"
 
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
-            _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
+            _nvm_list | string match --invert system | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
             if test -z "$ver"
                 echo "nvm: cannot uninstall Node \"$their_version\", version is not installed" >&2
