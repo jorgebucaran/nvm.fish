@@ -250,7 +250,7 @@ function _nvm_list_format --argument-names regex current
 end
 
 function _nvm_current
-    set --local node (command --search node) || return
+    set --local node (command --search node) || return 1
 
     if set --query nvm_current_version && test "$node" = "$nvm_data/$nvm_current_version/bin/node"
         echo $nvm_current_version
