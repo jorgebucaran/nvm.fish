@@ -25,7 +25,7 @@ function nvm --description="Node version manager"
         end
     end
 
-    set --local their_version $ver
+    set --local given_version $ver
 
     switch "$cmd"
         case -v --version
@@ -60,10 +60,10 @@ function nvm --description="Node version manager"
         case install
             _nvm_index_update || return
 
-            _nvm_index | string match --entire --regex -- (_nvm_version_match $ver) | read ver alias
+            _nvm_index | string match --entire --regex -- (_nvm_version_regex $ver) | read ver alias
 
             if test -z "$ver"
-                echo "nvm: invalid version number or name: \"$their_version\"" >&2
+                echo "nvm: invalid version number or name: \"$given_version\"" >&2
                 return 1
             end
 
@@ -92,7 +92,8 @@ function nvm --description="Node version manager"
                     case x86_64
                         set arch x64
                     case arm64
-                        string match --regex --quiet "v(?<major>\d+)" $ver
+                        string match --quiet --regex "v(?<major>\d+)" $ver
+
                         if test "$os" = darwin -a $major -lt 16
                             set arch x64
                         end
@@ -124,7 +125,7 @@ function nvm --description="Node version manager"
                 set --local http_code (command curl --disable --fail --location $progress --output $archive --write-out "%{http_code}" $url)
                 set --local error (_nvm_download_error $status $http_code)
 
-                test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
+                test $progress = --progress-bar && echo -en "\033[F\033[2K" >&2
 
                 if test -n "$error"
                     command rm -rf $nvm_data/$ver
@@ -159,10 +160,10 @@ function nvm --description="Node version manager"
         case use
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
-            _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
+            _nvm_list | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: cannot use Node \"$their_version\", version must be installed first" >&2
+                echo "nvm: cannot use Node \"$given_version\", version must be installed first" >&2
                 return 1
             end
 
@@ -180,10 +181,10 @@ function nvm --description="Node version manager"
 
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
-            _nvm_list | string match --invert system | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
+            _nvm_list | string match --invert system | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: cannot uninstall Node \"$their_version\", version is not installed" >&2
+                echo "nvm: cannot uninstall Node \"$given_version\", version is not installed" >&2
                 return 1
             end
 
@@ -220,7 +221,7 @@ function _nvm_find_up --argument-names path file
     echo $path/$file
 end
 
-function _nvm_version_match --argument-names ver
+function _nvm_version_regex --argument-names ver
     string match --quiet --ignore-case -- alpha "$ver" && echo -alpha && return
 
     set --local number (string replace --all --regex -- '^v|\.$' '' $ver | string escape --style=regex)
