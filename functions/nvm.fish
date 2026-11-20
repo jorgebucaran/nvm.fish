@@ -187,11 +187,11 @@ function nvm --description="Node version manager"
                 return 1
             end
 
-            set --query _flag_silent || printf "Uninstalling Node %s %s\n" $ver (_nvm_unexpand_tilde "$nvm_data/$ver/bin/node")
-
             _nvm_version_deactivate $ver
 
             command rm -rf $nvm_data/$ver
+
+            set --query _flag_silent || printf "Uninstalled Node %s %s\n" $ver (_nvm_unexpand_tilde "$nvm_data/$ver/bin/node")
         case current
             _nvm_current
         case ls list
