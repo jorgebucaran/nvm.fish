@@ -113,8 +113,8 @@ function nvm --description="Node version manager"
                 command mkdir -p $nvm_data/$ver
 
                 if ! set --query _flag_silent
-                    echo -e "Installing Node \x1b[1m$ver\x1b[22m $alias"
-                    echo -e "Downloading \x1b[4m$url\x1b[24m\x1b[7m"
+                    echo "Installing Node $ver $alias"
+                    echo "Downloading $url"
                 end
 
                 command curl --disable $_flag_silent --progress-bar --location $url |
@@ -122,11 +122,11 @@ function nvm --description="Node version manager"
 
                 if test "$pipestatus" != "0 0"
                     command rm -rf $nvm_data/$ver
-                    echo -e "\033[F\33[2K\x1b[0mnvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
+                    echo -e "\033[F\33[2Knvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
                     return 1
                 end
 
-                set --query _flag_silent || echo -en "\033[F\33[2K\x1b[0m"
+                set --query _flag_silent || echo -en "\033[F\33[2K"
 
                 if test "$os" = win
                     command mv $nvm_data/$ver/$dir $nvm_data/$ver/bin
