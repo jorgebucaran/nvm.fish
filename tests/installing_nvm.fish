@@ -2,7 +2,8 @@ source (status dirname)/fixtures/sandbox.fish
 
 @echo "Installing nvm.fish"
 
-fish --command "emit nvm_install" >/dev/null
+set output "$(fish --command "emit nvm_install" 2>&1)"
+@test "the install event prints nothing" -z "$output"
 @test "the install event downloads the Node index" -s $nvm_data/.index
 
 command rm $nvm_data/.index

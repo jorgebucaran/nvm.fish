@@ -42,7 +42,7 @@ function nvm --description="Node version manager"
             echo "       nvm current              Print the Node version in use"
             echo "       nvm uninstall <version>  Uninstall the specified Node version"
             echo "Options:"
-            echo "       -s, --silent             Suppress standard output"
+            echo "       -s, --silent             Suppress non-error messages"
             echo "       -v, --version            Display version"
             echo "       -h, --help               Display help"
             echo "Variables:"
@@ -109,24 +109,28 @@ function nvm --description="Node version manager"
 
                 set --local dir "node-$ver-$os-$arch"
                 set --local url $nvm_mirror/$ver/$dir.$ext
+                set --local progress --silent
 
                 command mkdir -p $nvm_data/$ver
 
                 if ! set --query _flag_silent
+                    isatty stderr && set progress --progress-bar
+
                     echo "Installing Node $ver $alias"
                     echo "Downloading $url"
-                end
+                end >&2
 
-                command curl --disable $_flag_silent --progress-bar --location $url |
+                command curl --disable $progress --location $url |
                     command $tarcmd --extract --gzip --directory $nvm_data/$ver 2>/dev/null
 
                 if test "$pipestatus" != "0 0"
                     command rm -rf $nvm_data/$ver
-                    echo -e "\033[F\33[2Knvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
+                    test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
+                    echo "nvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
                     return 1
                 end
 
-                set --query _flag_silent || echo -en "\033[F\33[2K"
+                test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
 
                 if test "$os" = win
                     command mv $nvm_data/$ver/$dir $nvm_data/$ver/bin

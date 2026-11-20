@@ -2,7 +2,8 @@ source (status dirname)/fixtures/sandbox.fish
 
 @echo "Installing versions"
 
-nvm install lts >/dev/null
+set output (nvm install lts 2>/dev/null)
+@test "install writes only the result to standard output" (count $output) -eq 1
 @test "install lts installs the newest LTS version" (nvm current) = v26.13.1
 @test "install puts the version's node first on PATH" (command --search node) = $nvm_data/v26.13.1/bin/node
 
