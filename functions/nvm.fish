@@ -8,7 +8,7 @@ function nvm --description="Node version manager"
     set --local ver $argv[2]
 
     if set --query _flag_silent && test -z "$cmd"
-        echo "nvm: Command not specified (see nvm -h for usage)" >&2
+        echo "nvm: command not specified (see nvm -h for usage)" >&2
         return 1
     end
 
@@ -20,7 +20,7 @@ function nvm --description="Node version manager"
         end
 
         if test -z "$ver"
-            echo "nvm: Invalid version or missing \".nvmrc\" file" >&2
+            echo "nvm: invalid version or missing \".nvmrc\" file" >&2
             return 1
         end
     end
@@ -63,7 +63,7 @@ function nvm --description="Node version manager"
             _nvm_index | string match --entire --regex -- (_nvm_version_match $ver) | read ver alias
 
             if test -z "$ver"
-                echo "nvm: Invalid version number or name: \"$their_version\"" >&2
+                echo "nvm: invalid version number or name: \"$their_version\"" >&2
                 return 1
             end
 
@@ -82,7 +82,7 @@ function nvm --description="Node version manager"
                         set ext zip
                         set tarcmd bsdtar
                     case \*
-                        echo "nvm: Unsupported operating system: \"$os\"" >&2
+                        echo "nvm: unsupported operating system: \"$os\"" >&2
                         return 1
                 end
 
@@ -126,7 +126,7 @@ function nvm --description="Node version manager"
                 if test "$pipestatus" != "0 0"
                     command rm -rf $nvm_data/$ver
                     test $progress = --progress-bar && echo -en "\033[F\33[2K" >&2
-                    echo "nvm: Can't download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
+                    echo "nvm: cannot download Node $ver, invalid mirror or host unavailable: \"$url\"" >&2
                     return 1
                 end
 
@@ -154,7 +154,7 @@ function nvm --description="Node version manager"
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: Can't use Node \"$their_version\", version must be installed first" >&2
+                echo "nvm: cannot use Node \"$their_version\", version must be installed first" >&2
                 return 1
             end
 
@@ -166,7 +166,7 @@ function nvm --description="Node version manager"
             end
         case uninstall
             if test -z "$ver"
-                echo "nvm: Not enough arguments for command: \"$cmd\"" >&2
+                echo "nvm: not enough arguments for command: \"$cmd\"" >&2
                 return 1
             end
 
@@ -175,7 +175,7 @@ function nvm --description="Node version manager"
             _nvm_list | string match --entire --regex -- (_nvm_version_match $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: Can't uninstall Node \"$their_version\", version isn't installed" >&2
+                echo "nvm: cannot uninstall Node \"$their_version\", version is not installed" >&2
                 return 1
             end
 
@@ -199,7 +199,7 @@ function nvm --description="Node version manager"
 
             string join \n -- $index | _nvm_list_format "$argv[2]" (_nvm_current)
         case \*
-            echo "nvm: Unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
+            echo "nvm: unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
             return 1
     end
 end
