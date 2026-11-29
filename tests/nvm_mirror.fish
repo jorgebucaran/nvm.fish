@@ -1,7 +1,5 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@echo nvm_mirror
-
 nvm install 20 >/dev/null
 nvm install 26 >/dev/null
 
@@ -12,12 +10,12 @@ nvm install 20 &>/dev/null
 
 set --global nvm_mirror https://nodejs.org/index-only
 nvm install 22 &>/dev/null
-@test "install fails when the download fails" $status -eq 1
-@test "install leaves nothing behind when the download fails" ! -e $nvm_data/v22.23.5
+@test "install fails if the mirror doesn't have the version" $status -eq 1
+@test "install leaves nothing behind if the download fails" ! -e $nvm_data/v22.23.5
 
 set --global nvm_mirror https://nodejs.org/missing
 set index "$(command cat $nvm_data/.index)"
 nvm list-remote &>/dev/null
 @test "list-remote fails if the mirror has no Node index" $status -eq 1
-@test "list-remote leaves the old Node index alone if the mirror has no Node index" \
+@test "list-remote keeps the old Node index if the mirror has none" \
     "$(command cat $nvm_data/.index)" = $index

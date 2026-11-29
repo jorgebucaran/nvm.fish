@@ -1,7 +1,5 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@echo "The .nvmrc file"
-
 command mkdir -p $TMPDIR/project/src
 cd $TMPDIR/project/src
 
@@ -24,5 +22,5 @@ nvm use >/dev/null
 
 command rm $TMPDIR/project/.node-version
 nvm use &>/dev/null
-@test "use fails if there is no version and no .nvmrc" $status -eq 2
-@test "use keeps the version in use if there is no version and no .nvmrc" (nvm current) = v22.23.5
+@test "use aborts if there is no version and no .nvmrc" $status -eq 2
+@test "use with no argument and no .nvmrc keeps the version in use" (nvm current) = v22.23.5

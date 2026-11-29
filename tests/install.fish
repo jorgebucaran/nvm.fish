@@ -1,15 +1,15 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@echo "Installing versions"
-
 set output (nvm install lts 2>/dev/null)
 @test "install writes only the result to standard output" (count $output) -eq 1
 @test "install lts installs the newest LTS version" (nvm current) = v26.13.1
-@test "install puts the version's node first on PATH" (command --search node) = $nvm_data/v26.13.1/bin/node
+@test "install puts the version's node first on PATH" \
+    (command --search node) = $nvm_data/v26.13.1/bin/node
 
 nvm install jod >/dev/null
 @test "install jod installs the newest version in the Jod LTS line" (nvm current) = v22.23.5
-@test "install takes the previous version off PATH" (contains -- $nvm_data/v26.13.1/bin $PATH) $status -eq 1
+@test "install takes the previous version off PATH" \
+    (contains -- $nvm_data/v26.13.1/bin $PATH) $status -eq 1
 
 nvm install latest >/dev/null
 @test "install latest installs the newest version" (nvm current) = v26.13.1
@@ -32,7 +32,7 @@ nvm install 99 &>/dev/null
 
 cd $TMPDIR
 nvm install "" &>/dev/null
-@test "install fails with an empty version and no .nvmrc" $status -eq 2
+@test "install aborts with an empty version and no .nvmrc" $status -eq 2
 
 uname_s=Darwin uname_m=arm64 nvm install v15.3.0 >/dev/null
 @test "install gets the x64 build of Node 15 and older on an Apple Silicon Mac" $status -eq 0

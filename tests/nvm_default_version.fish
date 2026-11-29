@@ -1,7 +1,5 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@echo nvm_default_version
-
 nvm use default &>/dev/null
 @test "use default fails if nvm_default_version is not set" $status -eq 1
 
@@ -10,7 +8,7 @@ nvm_default_version="" nvm use default &>/dev/null
 
 fish --command "nvm install lts" >/dev/null
 
-@test "a new shell switches to no version if nvm_default_version is empty" \
+@test "a new shell doesn't switch versions if nvm_default_version is empty" \
     -z "$(nvm_default_version="" fish --interactive --command "nvm current")"
 
 @test "a new shell switches to nvm_default_version" \

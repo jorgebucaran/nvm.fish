@@ -1,7 +1,5 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@echo "Listing versions"
-
 @test "list-remote shows the versions you can install" "$(nvm list-remote jod)" = "\
    v22.11.0 lts/jod
    v22.23.5 lts/jod"
