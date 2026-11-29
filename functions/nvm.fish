@@ -29,7 +29,7 @@ function nvm --description="Node version manager"
 
     switch "$cmd"
         case -v --version
-            echo "nvm, version 2.2.18"
+            echo "nvm, version 3.0.0-next"
         case "" -h --help
             echo "Usage: nvm install <version>    Download and switch to the specified Node version"
             echo "       nvm install              Download and switch to the version in the nearest .nvmrc file"
