@@ -9,7 +9,7 @@ nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github
 - Completes commands and versions with <kbd>Tab</kbd>
 - Reads `.nvmrc` and `.node-version` files
 - Follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/) spec
-- No special setup required
+- Needs no setup
 
 ## Installation
 
@@ -124,7 +124,7 @@ The version that new shells switch to. `nvm use default` switches to it in a she
 set --universal nvm_default_version lts
 ```
 
-New shells switch to this version before Fish reads `config.fish`, so set it interactively. If you change [`nvm_data`](#nvm_data), set it interactively too, because new shells need it to find the default version.
+New shells switch to this version before Fish reads `config.fish`, so set it at the prompt instead. If you change [`nvm_data`](#nvm_data), set it at the prompt too, because new shells need it to find the default version.
 
 ### `nvm_default_packages`
 
