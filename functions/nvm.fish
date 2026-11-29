@@ -20,7 +20,7 @@ function nvm --description="Node version manager"
         end
 
         if test -z "$ver"
-            echo "nvm: invalid version or missing \".nvmrc\" file" >&2
+            echo "nvm: no version and no .nvmrc or .node-version file" >&2
             return 2
         end
     end
@@ -163,7 +163,7 @@ function nvm --description="Node version manager"
             _nvm_list | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: cannot use Node \"$given_version\", version must be installed first" >&2
+                echo "nvm: not installed: \"$given_version\"" >&2
                 return 1
             end
 
@@ -184,7 +184,7 @@ function nvm --description="Node version manager"
             _nvm_list | string match --invert system | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
 
             if test -z "$ver"
-                echo "nvm: cannot uninstall Node \"$given_version\", version is not installed" >&2
+                echo "nvm: not installed: \"$given_version\"" >&2
                 return 1
             end
 
