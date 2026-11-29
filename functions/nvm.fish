@@ -35,6 +35,7 @@ function nvm --description "A Node version manager for Fish"
             echo "       nvm install              Download and switch to the version in the nearest .nvmrc file"
             echo "       nvm use <version>        Switch the current shell to the specified Node version"
             echo "       nvm use                  Switch the current shell to the version in the nearest .nvmrc file"
+            echo "       nvm deactivate           Remove the Node version in use from PATH"
             echo "       nvm list                 List installed Node versions"
             echo "       nvm list <regex>         List installed Node versions matching a regular expression"
             echo "       nvm list-remote          List available Node versions to install"
@@ -173,6 +174,13 @@ function nvm --description "A Node version manager for Fish"
 
                 set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
             end
+        case deactivate
+            set --query nvm_current_version || return 0
+
+            set ver $nvm_current_version
+            _nvm_version_deactivate $ver
+
+            set --query _flag_silent || printf "Deactivated Node %s\n" $ver
         case uninstall
             if test -z "$ver"
                 echo "nvm: not enough arguments for command: \"$cmd\"" >&2

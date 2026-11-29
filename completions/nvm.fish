@@ -5,6 +5,7 @@ complete --command nvm --short s --long silent --description "Suppress non-error
 
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments install --description "Download and switch to the specified Node version"
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments use --description "Switch the current shell to the specified Node version"
+complete --command nvm --exclusive --condition __fish_use_subcommand --arguments deactivate --description "Remove the Node version in use from PATH"
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments list --description "List installed Node versions"
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments list-remote --description "List available Node versions to install"
 complete --command nvm --exclusive --condition __fish_use_subcommand --arguments current --description "Print the Node version in use"

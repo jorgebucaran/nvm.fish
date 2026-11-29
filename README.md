@@ -55,7 +55,7 @@ Node also publishes [alpha versions](https://nodejs.org/en/blog/announcements/ev
 nvm use 22
 ```
 
-`nvm use system` switches to your system's Node, if you have one. That's the Node you installed without nvm.fish. `nvm current` prints the version in use.
+`nvm use system` switches to your system's Node, if you have one. That's the Node you installed without nvm.fish. `nvm deactivate` removes the version in use from `PATH`, so `node` runs your system's Node if you have one. `nvm current` prints the version in use.
 
 ```console
 $ nvm current
