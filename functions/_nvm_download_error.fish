@@ -1,5 +1,5 @@
 function _nvm_download_error --description "Print why a download failed" --argument-names curl_status http_code
-    if test $http_code -ge 400
+    if test -n "$http_code" && test $http_code -ge 400
         switch $http_code
             case 401
                 echo "401 Unauthorized"
