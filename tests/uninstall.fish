@@ -10,7 +10,7 @@ nvm uninstall 20 &>/dev/null
 @test "uninstall fails if the version is not installed" $status -eq 1
 
 nvm uninstall 22 >/dev/null
-@test "uninstall takes the version you are using off PATH" -z "$(nvm current)"
+@test "uninstall takes the version in use off PATH" -z "$(nvm current)"
 
 set --append PATH (status dirname)/fixtures/system
 nvm uninstall system &>/dev/null

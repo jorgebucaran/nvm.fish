@@ -15,7 +15,7 @@ nvm use 18 &>/dev/null
 
 cd $TMPDIR
 nvm use "" &>/dev/null
-@test "use aborts with an empty version and no .nvmrc" $status -eq 2
+@test "use with an empty argument and no .nvmrc exits with status 2" $status -eq 2
 
 nvm use 20 >/dev/null
 @test "use prints the Node version, the npm version and the path to node" \
@@ -24,8 +24,8 @@ nvm use 20 >/dev/null
 
 set --append PATH (status dirname)/fixtures/system
 nvm use system >/dev/null
-@test "use system switches to the Node installed without nvm.fish" (nvm current) = system
-@test "use system takes nvm.fish's version off PATH" \
+@test "use system switches to the Node installed without nvm" (nvm current) = system
+@test "use system takes nvm's version off PATH" \
     (command --search node) = (status dirname)/fixtures/system/node
 
 set --erase PATH[-1]

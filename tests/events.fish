@@ -12,4 +12,4 @@ set data $nvm_data
 emit nvm_uninstall
 @test "nvm_uninstall deletes nvm_data" ! -e $data
 @test "nvm_uninstall takes node off PATH" -z "$(command --search node)"
-@test "nvm_uninstall erases nvm.fish's variables" -z "$(set --names | string match -- 'nvm*')"
+@test "nvm_uninstall erases nvm's variables" -z "$(set --names | string match -- 'nvm*')"
