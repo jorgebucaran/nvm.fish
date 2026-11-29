@@ -88,6 +88,10 @@ nvm list-remote jod
 nvm uninstall 20
 ```
 
+### Exit status
+
+If a command works, nvm.fish exits with status 0. If a command fails, like when a version isn't installed, nvm.fish exits with status 1. If the command line is wrong, like an unknown command, or `nvm use` with no version and no `.nvmrc` file, nvm.fish exits with status 2.
+
 ## The `.nvmrc` file
 
 To pin a project to a Node version, write the version in an `.nvmrc` file at the root of your project. The file can also hold a name, like `lts` or `jod`. nvm.fish reads `.node-version` files too.
