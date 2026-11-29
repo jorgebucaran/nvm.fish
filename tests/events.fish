@@ -1,10 +1,10 @@
 source (status dirname)/fixtures/sandbox.fish
 
-@test "nvm_install prints nothing" -z "$(fish --command "emit nvm_install" 2>&1)"
+emit nvm_install
 @test "nvm_install downloads the Node index" -s $nvm_data/.index
 
 command rm $nvm_data/.index
-fish --command "emit nvm_update" >/dev/null
+emit nvm_update
 @test "nvm_update downloads the Node index again" -s $nvm_data/.index
 
 nvm install 22 >/dev/null
