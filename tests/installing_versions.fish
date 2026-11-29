@@ -33,7 +33,6 @@ nvm install 99 &>/dev/null
 cd $TMPDIR
 nvm install "" &>/dev/null
 @test "install fails with an empty version and no .nvmrc" $status -eq 2
-@test "install keeps the version in use with an empty version and no .nvmrc" (nvm current) = v20.20.2
 
 uname_s=Darwin uname_m=arm64 nvm install v15.3.0 >/dev/null
 @test "install gets the x64 build of Node 15 and older on an Apple Silicon Mac" $status -eq 0

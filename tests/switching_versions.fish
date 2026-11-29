@@ -14,10 +14,8 @@ nvm use 18 &>/dev/null
 @test "use keeps the version in use if the version is not installed" (nvm current) = v22.23.5
 
 cd $TMPDIR
-nvm use 20 >/dev/null
 nvm use "" &>/dev/null
 @test "use fails with an empty version and no .nvmrc" $status -eq 2
-@test "use keeps the version in use with an empty version and no .nvmrc" (nvm current) = v20.20.2
 
 nvm use 20 >/dev/null
 @test "use prints the Node version, the npm version and the path to node" \

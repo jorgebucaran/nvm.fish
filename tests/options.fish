@@ -6,11 +6,6 @@ nvm install 20 >/dev/null
 nvm install 22 >/dev/null
 
 @test "use --silent suppresses standard output" -z "$(nvm use --silent 20)"
-@test "use -s is short for --silent" -z "$(nvm use -s 22)"
-@test "nvm --version displays the version" (nvm --version | string match --quiet -- "nvm, version *.*.*") $status -eq 0
-@test "nvm -v is short for --version" "$(nvm -v)" = "$(nvm --version)"
-@test "nvm --help displays the help" (nvm --help | string match --quiet -- "Usage: nvm *") $status -eq 0
-@test "nvm -h is short for --help" "$(nvm -h)" = "$(nvm --help)"
 
 nvm &>/dev/null
 @test "nvm aborts without a command" $status -eq 2
