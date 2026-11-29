@@ -1,4 +1,4 @@
-function _nvm_index_update --description="Download the Node index"
+function _nvm_index_update --description "Download the Node index"
     set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
 
     set --local url $nvm_mirror/index.tab

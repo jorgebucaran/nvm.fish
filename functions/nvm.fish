@@ -1,7 +1,7 @@
 set --query XDG_DATA_HOME || set --local XDG_DATA_HOME ~/.local/share
 set --query nvm_data || set --global nvm_data $XDG_DATA_HOME/nvm
 
-function nvm --description="Node version manager"
+function nvm --description "A Node version manager for Fish"
     argparse --ignore-unknown s/silent -- $argv || return
 
     set --local cmd $argv[1]

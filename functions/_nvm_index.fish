@@ -1,4 +1,4 @@
-function _nvm_index --description="List available Node versions"
+function _nvm_index --description "List available Node versions"
     test -s $nvm_data/.index || return
 
     set --local index (string split \n <$nvm_data/.index)

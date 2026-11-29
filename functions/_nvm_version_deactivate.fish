@@ -1,4 +1,4 @@
-function _nvm_version_deactivate --description="Deactivate a Node version in the current shell" --argument-names ver
+function _nvm_version_deactivate --description "Deactivate a Node version in the current shell" --argument-names ver
     if test "$nvm_current_version" = "$ver"
         set --erase nvm_current_version
     end

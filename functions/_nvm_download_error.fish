@@ -1,4 +1,4 @@
-function _nvm_download_error --description="Print why a download failed" --argument-names curl_status http_code
+function _nvm_download_error --description "Print why a download failed" --argument-names curl_status http_code
     if test $http_code -ge 400
         switch $http_code
             case 401
