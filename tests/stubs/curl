@@ -7,6 +7,7 @@ set --local path (string replace -- https:// "" $argv[-1])
 set --local host (string split --fields 1 / -- $path)
 
 if ! test -d $fixtures/$host
+    echo 000
     exit 6
 else if test -f $fixtures/$path
     command cat $fixtures/$path >$_flag_output
