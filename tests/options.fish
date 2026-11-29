@@ -11,7 +11,9 @@ nvm install 22 >/dev/null
 @test "nvm -v is short for --version" "$(nvm -v)" = "$(nvm --version)"
 @test "nvm --help displays the help" (nvm --help | string match --quiet -- "Usage: nvm *") $status -eq 0
 @test "nvm -h is short for --help" "$(nvm -h)" = "$(nvm --help)"
-@test "nvm without a command displays the help" "$(nvm)" = "$(nvm --help)"
+
+nvm &>/dev/null
+@test "nvm aborts without a command" $status -eq 2
 
 nvm foo &>/dev/null
 @test "nvm fails with an unknown command" $status -eq 2

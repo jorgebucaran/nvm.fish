@@ -7,8 +7,8 @@ function nvm --description="Node version manager"
     set --local cmd $argv[1]
     set --local ver $argv[2]
 
-    if set --query _flag_silent && test -z "$cmd"
-        echo "nvm: command not specified (see nvm -h for usage)" >&2
+    if test -z "$cmd"
+        nvm --help >&2
         return 2
     end
 
@@ -30,7 +30,7 @@ function nvm --description="Node version manager"
     switch "$cmd"
         case -v --version
             echo "nvm, version 3.0.0-next"
-        case "" -h --help
+        case -h --help
             echo "Usage: nvm install <version>    Download and switch to the specified Node version"
             echo "       nvm install              Download and switch to the version in the nearest .nvmrc file"
             echo "       nvm use <version>        Switch the current shell to the specified Node version"
