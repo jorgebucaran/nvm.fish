@@ -6,7 +6,8 @@ nvm install 26 >/dev/null
 set --global nvm_mirror https://unreachable.example
 nvm install 20 &>/dev/null
 @test "install fails for a version you have if it cannot reach the mirror" $status -eq 1
-@test "install keeps the version in use if it cannot reach the mirror" (nvm current) = v26.13.1
+@test "install keeps the version in use if it cannot reach the mirror" \
+    (nvm current) = v26.13.1
 
 set --global nvm_mirror https://nodejs.org/index-only
 nvm install 22 &>/dev/null

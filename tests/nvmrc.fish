@@ -23,4 +23,5 @@ nvm use >/dev/null
 command rm $TMPDIR/project/.node-version
 nvm use &>/dev/null
 @test "use with no argument and no .nvmrc exits with status 2" $status -eq 2
-@test "use with no argument and no .nvmrc keeps the version in use" (nvm current) = v22.23.5
+@test "use with no argument and no .nvmrc keeps the version in use" \
+    (nvm current) = v22.23.5

@@ -13,7 +13,8 @@ nvm install 22 >/dev/null
  ▶ v22.23.5 lts/jod
    v26.13.1 lts/lithium latest"
 
-@test "list filters versions with a regular expression" "$(nvm list jod)" = " ▶ v22.23.5 lts/jod"
+@test "list filters versions with a regular expression" \
+    "$(nvm list jod)" = " ▶ v22.23.5 lts/jod"
 
 @test "list-remote marks the versions you have" "$(nvm list-remote jod)" = "\
    v22.11.0 lts/jod

@@ -7,7 +7,8 @@ set output (nvm install lts 2>/dev/null)
     (command --search node) = $nvm_data/v26.13.1/bin/node
 
 nvm install jod >/dev/null
-@test "install jod installs the newest version in the Jod LTS line" (nvm current) = v22.23.5
+@test "install jod installs the newest version in the Jod LTS line" \
+    (nvm current) = v22.23.5
 @test "install takes the previous version off PATH" \
     (contains -- $nvm_data/v26.13.1/bin $PATH) $status -eq 1
 
@@ -35,12 +36,15 @@ nvm install "" &>/dev/null
 @test "install with an empty argument and no .nvmrc exits with status 2" $status -eq 2
 
 uname_s=Darwin uname_m=arm64 nvm install v15.3.0 >/dev/null
-@test "install gets the x64 build of Node 15 and older on an Apple Silicon Mac" $status -eq 0
+@test "install gets the x64 build of Node 15 and older on an Apple Silicon Mac" \
+    $status -eq 0
 
 nvm install alpha >/dev/null
-@test "install alpha installs the newest alpha version" (nvm current) = v27.0.0-alpha.0.1.0
+@test "install alpha installs the newest alpha version" \
+    (nvm current) = v27.0.0-alpha.0.1.0
 @test "install prints nothing if the version is already in use" -z "$(nvm install alpha)"
 
 set --global nvm_mirror https://nodejs.org/index-only
 nvm install lts >/dev/null
-@test "install switches to a version you have without downloading it" (nvm current) = v26.13.1
+@test "install switches to a version you have without downloading it" \
+    (nvm current) = v26.13.1
