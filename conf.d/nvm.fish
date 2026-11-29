@@ -2,13 +2,13 @@ set --query XDG_DATA_HOME || set --local XDG_DATA_HOME ~/.local/share
 set --query nvm_data || set --global nvm_data $XDG_DATA_HOME/nvm
 
 function _nvm_install --on-event nvm_install --on-event nvm_update
-    _nvm_index_update
+    nvm list-remote >/dev/null
 end
 
 function _nvm_uninstall --on-event nvm_uninstall
     command rm -rf $nvm_data
 
-    set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
+    nvm deactivate --silent
 
     set --erase (set --names | string match -- "nvm*")
 

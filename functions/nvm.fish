@@ -229,6 +229,51 @@ function _nvm_find_up --argument-names path file
     echo $path/$file
 end
 
+function _nvm_index_update
+    set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
+
+    set --local url $nvm_mirror/index.tab
+    set --local file $nvm_data/.index.tab
+
+    command mkdir -p $nvm_data
+
+    set --local http_code (command curl --disable --compressed --fail --location --silent --output $file --write-out "%{http_code}" $url)
+    set --local error (_nvm_download_error $status $http_code)
+
+    if test -n "$error"
+        command rm -f $file
+        echo "nvm: cannot download the Node index: \"$url\" ($error)" >&2
+        return 1
+    end
+
+    set --local table (string split \n <$file)
+    command rm $file
+
+    for row in $table[2..-1]
+        set --local columns (string split \t -- $row)
+        test $columns[1] = v0.9.12 && break
+
+        if test "$columns[10]" = -
+            echo $columns[1]
+        else
+            echo $columns[1] lts/$columns[10]
+        end
+    end | string lower >$nvm_data/.index
+end
+
+function _nvm_index
+    test -s $nvm_data/.index || return
+
+    set --local index (string split \n <$nvm_data/.index)
+    set --local releases (string match --invert -- "*-alpha*" $index)
+    set --local latest (contains --index -- $releases[1] $index)
+    set --query nvm_alpha && set latest 1
+
+    set index[$latest] "$index[$latest] latest"
+
+    string join \n -- $index
+end
+
 function _nvm_version_regex --argument-names ver
     string match --quiet --ignore-case -- alpha "$ver" && echo -alpha && return
 
@@ -240,6 +285,104 @@ function _nvm_version_regex --argument-names ver
     else
         string lower '\b'$ver'(?:/\w+)?(?: |$)'
     end
+end
+
+function _nvm_download_error --argument-names curl_status http_code
+    if test -n "$http_code" && test $http_code -ge 400
+        switch $http_code
+            case 401
+                echo "401 Unauthorized"
+            case 403
+                echo "403 Forbidden"
+            case 404
+                echo "404 Not Found"
+            case 429
+                echo "429 Too Many Requests"
+            case 500
+                echo "500 Internal Server Error"
+            case 502
+                echo "502 Bad Gateway"
+            case 503
+                echo "503 Service Unavailable"
+            case 504
+                echo "504 Gateway Timeout"
+            case \*
+                echo $http_code
+        end
+    else if test $curl_status -ne 0
+        switch $curl_status
+            case 5
+                echo "cannot resolve proxy"
+            case 6
+                echo "cannot resolve host"
+            case 7
+                echo "cannot connect"
+            case 18
+                echo "download incomplete"
+            case 23
+                echo "cannot write file"
+            case 28
+                echo "timed out"
+            case 35
+                echo "TLS handshake failed"
+            case 56
+                echo "connection lost"
+            case 60
+                echo "certificate not trusted"
+            case \*
+                echo "curl error $curl_status"
+        end
+    end
+end
+
+function _nvm_current
+    set --local node (command --search node) || return 1
+
+    if set --query nvm_current_version && test "$node" = "$nvm_data/$nvm_current_version/bin/node"
+        echo $nvm_current_version
+    else
+        echo system
+    end
+end
+
+function _nvm_version_deactivate --argument-names ver
+    if test "$nvm_current_version" = "$ver"
+        set --erase nvm_current_version
+    end
+
+    if set --local i (contains --index -- $nvm_data/$ver/bin $PATH)
+        set --erase PATH[$i]
+    end
+end
+
+function _nvm_version_activate --argument-names ver
+    set --global --export nvm_current_version $ver
+    set --prepend PATH $nvm_data/$ver/bin
+end
+
+function _nvm_node_info
+    set --local npm (command --search npm) &&
+        set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
+    test -n "$npm_package_json" || set --local npm_version (test -n "$npm" && command $npm --version)
+
+    _nvm_unexpand_tilde (command node --eval "
+        console.log(process.version)
+        console.log(process.argv[1] ? require(process.argv[1]).version : process.argv[2])
+        console.log(process.execPath)
+    " "$npm_package_json" "$npm_version")
+end
+
+function _nvm_list
+    _nvm_installed (_nvm_index)
+
+    if command --all node | string match --quiet --invert -- "$nvm_data/*"
+        echo system
+    end
+end
+
+function _nvm_unexpand_tilde
+    set --local home (string escape --style=regex -- ~)
+    string replace --regex -- "^$home/" \~/ $argv
 end
 
 function _nvm_list_format --argument-names regex current
@@ -258,29 +401,8 @@ function _nvm_list_format --argument-names regex current
     end
 end
 
-function _nvm_current
-    set --local node (command --search node) || return 1
-
-    if set --query nvm_current_version && test "$node" = "$nvm_data/$nvm_current_version/bin/node"
-        echo $nvm_current_version
-    else
-        echo system
-    end
-end
-
-function _nvm_node_info
-    set --local npm (command --search npm) &&
-        set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
-    test -n "$npm_package_json" || set --local npm_version (test -n "$npm" && command $npm --version)
-
-    _nvm_unexpand_tilde (command node --eval "
-        console.log(process.version)
-        console.log(process.argv[1] ? require(process.argv[1]).version : process.argv[2])
-        console.log(process.execPath)
-    " "$npm_package_json" "$npm_version")
-end
-
-function _nvm_unexpand_tilde
-    set --local home (string escape --style=regex -- ~)
-    string replace --regex -- "^$home/" \~/ $argv
+function _nvm_installed
+    set --local paths $nvm_data/v*/
+    set --local regex (string replace --regex -- '.*/(.+)/$' '$1' $paths | string escape --style=regex | string join '|')
+    test -n "$regex" && string match --entire --regex -- "^(?:$regex)(?: |\$)" $argv
 end
