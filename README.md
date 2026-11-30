@@ -1,6 +1,6 @@
 # nvm.fish
 
-> A Node version manager for [Fish](https://fishshell.com), the friendly interactive shell.
+> A Node version manager for [Fish](https://fishshell.com).
 
 Different projects need different versions of Node. nvm.fish installs and switches between them, shell by shell, so you can sail from project to project without touching your system's Node.
 
