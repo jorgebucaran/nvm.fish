@@ -1,6 +1,6 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 22 >/dev/null
+nvm install --silent 22
 @test "current prints the version in use" "$(nvm current)" = v22.23.5
 
 nvm uninstall 22 >/dev/null

@@ -1,7 +1,7 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 20 >/dev/null
-nvm install 26 >/dev/null
+nvm install --silent 20
+nvm install --silent 26
 
 set --global nvm_mirror https://unreachable.example
 nvm install 20 &>/dev/null

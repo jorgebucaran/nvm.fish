@@ -7,7 +7,7 @@ command rm $nvm_data/.index
 emit nvm_update
 @test "nvm_update downloads the Node index again" -s $nvm_data/.index
 
-nvm install 22 >/dev/null
+nvm install --silent 22
 set data $nvm_data
 emit nvm_uninstall
 @test "nvm_uninstall deletes nvm_data" ! -e $data

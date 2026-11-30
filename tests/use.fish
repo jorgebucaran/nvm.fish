@@ -1,8 +1,8 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 22.11.0 >/dev/null
-nvm install 22 >/dev/null
-nvm install 20 >/dev/null
+nvm install --silent 22.11.0
+nvm install --silent 22
+nvm install --silent 20
 
 nvm use 22 >/dev/null
 @test "use 22 switches to the newest 22.x.x version you have" \

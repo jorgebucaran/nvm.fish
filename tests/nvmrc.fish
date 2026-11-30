@@ -4,11 +4,11 @@ command mkdir -p $TMPDIR/project/src
 cd $TMPDIR/project/src
 
 echo v22.11.0 >$TMPDIR/project/.nvmrc
-nvm install >/dev/null
+nvm install --silent
 @test "install installs the version in the nearest .nvmrc" (nvm current) = v22.11.0
 
 echo jod >$TMPDIR/project/.nvmrc
-nvm install >/dev/null
+nvm install --silent
 @test "install accepts a name in .nvmrc" (nvm current) = v22.23.5
 
 printf " v22.11.0 \r\n" >$TMPDIR/project/.nvmrc

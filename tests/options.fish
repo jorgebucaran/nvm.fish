@@ -1,7 +1,7 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 20 >/dev/null
-nvm install 22 >/dev/null
+nvm install --silent 20
+nvm install --silent 22
 
 @test "use --silent suppresses standard output" -z "$(nvm use --silent 20)"
 

@@ -1,6 +1,6 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 22 >/dev/null
+nvm install --silent 22
 
 @test "install completes the versions you can install" \
     (contains -- v0.10.0 (complete --do-complete "nvm install ")) $status -eq 0

@@ -4,9 +4,9 @@ source (status dirname)/fixtures/sandbox.fish
    v22.11.0 lts/jod
    v22.23.5 lts/jod"
 
-nvm install 20 >/dev/null
-nvm install 26 >/dev/null
-nvm install 22 >/dev/null
+nvm install --silent 20
+nvm install --silent 26
+nvm install --silent 22
 
 @test "list shows the installed versions, oldest first, and marks the one in use" "$(nvm list)" = "\
    v20.20.2 lts/iron

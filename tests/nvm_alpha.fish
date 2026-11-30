@@ -5,11 +5,11 @@ nvm install 27 &>/dev/null
 
 set --global nvm_alpha
 
-nvm install 27 >/dev/null
+nvm install --silent 27
 @test "install 27 accepts alpha versions with nvm_alpha" \
     (nvm current) = v27.0.0-alpha.0.1.0
 
-nvm install 22 >/dev/null
+nvm install --silent 22
 nvm use latest >/dev/null
 @test "use latest switches to the newest alpha version with nvm_alpha" \
     (nvm current) = v27.0.0-alpha.0.1.0

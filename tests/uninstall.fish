@@ -1,7 +1,7 @@
 source (status dirname)/fixtures/sandbox.fish
 
-nvm install 20 >/dev/null
-nvm install 22 >/dev/null
+nvm install --silent 20
+nvm install --silent 22
 
 nvm uninstall 20 >/dev/null
 @test "uninstall deletes the version" ! -e $nvm_data/v20.20.2

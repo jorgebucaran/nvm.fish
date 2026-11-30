@@ -6,7 +6,7 @@ nvm use default &>/dev/null
 nvm_default_version="" nvm use default &>/dev/null
 @test "use default fails if nvm_default_version is empty" $status -eq 1
 
-fish --command "nvm install lts" >/dev/null
+fish --command "nvm install --silent lts"
 
 @test "a new shell doesn't switch versions if nvm_default_version is empty" \
     -z "$(nvm_default_version="" fish --interactive --command "nvm current")"
