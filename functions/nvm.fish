@@ -29,7 +29,7 @@ function nvm --description "A Node version manager for Fish"
 
     switch "$cmd"
         case -v --version
-            echo "nvm, version 3.0.0-next"
+            echo "nvm, version 3.0.0"
         case -h --help
             echo "Usage: nvm install <version>    Download and switch to the specified Node version"
             echo "       nvm install              Download and switch to the version in the nearest .nvmrc file"
