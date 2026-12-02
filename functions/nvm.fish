@@ -114,21 +114,27 @@ function nvm --description "A Node version manager for Fish"
                 set --local dir "node-$ver-$os-$arch"
                 set --local url $nvm_mirror/$ver/$dir.$ext
                 set --local archive $nvm_data/$ver/$dir.$ext
-                set --local progress --silent
+                set --local progress silent
 
                 command mkdir -p $target
 
                 if ! set --query _flag_silent
-                    isatty stderr && set progress --progress-bar
+                    isatty stderr && set progress progress-bar
 
                     echo "Installing Node $ver $alias"
                     echo "Downloading $url"
                 end >&2
 
-                set --local http_code (command curl --disable --fail --location $progress --output $archive --write-out "%{http_code}" $url)
+                set --local http_code (command curl \
+                    --disable \
+                    --fail \
+                    --location \
+                    --$progress \
+                    --output $archive \
+                    --write-out "%{http_code}" $url)
                 set --local error (_nvm_download_error $status $http_code)
 
-                test $progress = --progress-bar && echo -en "\033[F\033[2K" >&2
+                test $progress = progress-bar && echo -en "\033[F\033[2K" >&2
 
                 if test -n "$error"
                     command rm -rf $nvm_data/$ver
@@ -184,7 +190,10 @@ function nvm --description "A Node version manager for Fish"
 
             test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
 
-            _nvm_list | string match --invert system | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
+            _nvm_list |
+                string match --invert system |
+                string match --entire --regex -- (_nvm_version_regex $ver) |
+                read ver __
 
             if test -z "$ver"
                 echo "nvm: not installed: \"$given_version\"" >&2
@@ -232,7 +241,14 @@ function _nvm_index_update
 
     command mkdir -p $nvm_data
 
-    set --local http_code (command curl --disable --compressed --fail --location --silent --output $file --write-out "%{http_code}" $url)
+    set --local http_code (command curl \
+        --disable \
+        --compressed \
+        --fail \
+        --location \
+        --silent \
+        --output $file \
+        --write-out "%{http_code}" $url)
     set --local error (_nvm_download_error $status $http_code)
 
     if test -n "$error"
