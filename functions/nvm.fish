@@ -125,14 +125,7 @@ function nvm --description "A Node version manager for Fish"
                     echo "Downloading $url"
                 end >&2
 
-                command curl \
-                    --disable \
-                    --location \
-                    --$progress \
-                    --output $archive \
-                    --write-out "%{http_code}\n%{errormsg}" $url |
-                    read --line --local http_code curl_error
-                set --local error (_nvm_download_error $pipestatus[1] $http_code $curl_error)
+                set --local error (_nvm_download $url $archive --$progress)
 
                 test $progress = progress-bar && echo -en "\033[F\033[2K" >&2
 
@@ -241,15 +234,7 @@ function _nvm_index_update
 
     command mkdir -p $nvm_data
 
-    command curl \
-        --disable \
-        --compressed \
-        --location \
-        --silent \
-        --output $file \
-        --write-out "%{http_code}\n%{errormsg}" $url 2>/dev/null |
-        read --line --local http_code curl_error
-    set --local error (_nvm_download_error $pipestatus[1] $http_code $curl_error)
+    set --local error (_nvm_download $url $file --compressed --silent 2>/dev/null)
 
     if test -n "$error"
         command rm -f $file
@@ -297,7 +282,15 @@ function _nvm_version_regex --argument-names ver
     end
 end
 
-function _nvm_download_error --argument-names curl_status http_code curl_error
+function _nvm_download --argument-names url file
+    command curl \
+        --disable \
+        --location \
+        --output $file \
+        --write-out "%{http_code}\n%{errormsg}" $argv[3..] $url |
+        read --line --local http_code curl_error
+    set --local curl_status $pipestatus[1]
+
     if test -n "$http_code" && test $http_code -ge 400
         echo "HTTP $http_code"
     else if test $curl_status -ne 0
