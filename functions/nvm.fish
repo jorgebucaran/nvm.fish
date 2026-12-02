@@ -127,7 +127,6 @@ function nvm --description "A Node version manager for Fish"
 
                 command curl \
                     --disable \
-                    --fail \
                     --location \
                     --$progress \
                     --output $archive \
@@ -245,7 +244,6 @@ function _nvm_index_update
     command curl \
         --disable \
         --compressed \
-        --fail \
         --location \
         --silent \
         --output $file \

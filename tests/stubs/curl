@@ -17,5 +17,4 @@ else if test -d $fixtures/$path
     echo 200
 else
     echo 404
-    exit 22
 end
