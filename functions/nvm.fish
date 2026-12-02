@@ -272,13 +272,13 @@ end
 function _nvm_version_regex --argument-names ver
     string match --quiet --ignore-case -- alpha "$ver" && echo -alpha && return
 
-    set --local number (string replace --all --regex -- '^v|\.$' '' $ver | string escape --style=regex)
+    set --local number (string replace --all --regex -- '^v|\.$|/\*$' '' $ver | string escape --style=regex)
     set --query nvm_alpha || string match --quiet -- "*alpha*" "$ver" || set number $number'(?!\S*-alpha)'
 
     if string match --quiet --regex -- '^\d' $number
         echo '^v'$number'(?:[. ]|$)'
     else
-        string lower '\b'$ver'(?:/\w+)?(?: |$)'
+        string lower '\b'$number'(?:/\w+)?(?: |$)'
     end
 end
 
