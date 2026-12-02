@@ -241,10 +241,7 @@ function _nvm_index_update
         return 1
     end
 
-    set --local table (string split \n <$file)
-    command rm $file
-
-    for row in $table[2..-1]
+    for row in (string split \n <$file)[2..-1]
         set --local columns (string split \t -- $row)
         test $columns[1] = v0.9.12 && break
 
@@ -254,6 +251,8 @@ function _nvm_index_update
             echo $columns[1] lts/$columns[10]
         end
     end | string lower >$nvm_data/.index
+
+    command rm $file
 end
 
 function _nvm_index
