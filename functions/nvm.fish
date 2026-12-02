@@ -73,6 +73,7 @@ function nvm --description "A Node version manager for Fish"
                 set --local ext tar.gz
                 set --local arch (command uname -m)
                 set --local tarcmd tar
+                set --local target $nvm_data/$ver
 
                 switch $os
                     case aix
@@ -82,6 +83,7 @@ function nvm --description "A Node version manager for Fish"
                         set os win
                         set ext zip
                         set tarcmd bsdtar
+                        set target $nvm_data/$ver/bin
                     case \*
                         echo "nvm: unsupported operating system: \"$os\"" >&2
                         return 1
@@ -114,7 +116,7 @@ function nvm --description "A Node version manager for Fish"
                 set --local archive $nvm_data/$ver/$dir.$ext
                 set --local progress --silent
 
-                command mkdir -p $nvm_data/$ver
+                command mkdir -p $target
 
                 if ! set --query _flag_silent
                     isatty stderr && set progress --progress-bar
@@ -134,20 +136,13 @@ function nvm --description "A Node version manager for Fish"
                     return 1
                 end
 
-                if ! command $tarcmd --extract --gzip --directory $nvm_data/$ver --file $archive 2>/dev/null
+                if ! command $tarcmd --extract --gzip --strip-components=1 --directory $target --file $archive 2>/dev/null
                     command rm -rf $nvm_data/$ver
                     echo "nvm: cannot extract Node $ver" >&2
                     return 1
                 end
 
                 command rm $archive
-
-                if test "$os" = win
-                    command mv $nvm_data/$ver/$dir $nvm_data/$ver/bin
-                else
-                    command mv $nvm_data/$ver/$dir/* $nvm_data/$ver
-                    command rm -rf $nvm_data/$ver/$dir
-                end
             end
 
             if ! contains -- $ver (_nvm_current)
