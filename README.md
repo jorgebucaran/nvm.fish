@@ -13,7 +13,7 @@ nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github
 
 ## Installation
 
-nvm.fish needs Fish 3.2 or newer. Install it with [Fisher](https://github.com/jorgebucaran/fisher):
+Install with [Fisher](https://github.com/jorgebucaran/fisher):
 
 ```console
 fisher install jorgebucaran/nvm.fish
