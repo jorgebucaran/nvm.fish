@@ -13,7 +13,7 @@ else if test -f $fixtures/$path
     command cat $fixtures/$path >$_flag_output
     echo 200
 else if test -d $fixtures/$path
-    command tar -czf $_flag_output -C $fixtures/$path .
+    command tar -czf $_flag_output -C $fixtures/$path (path basename $fixtures/$path/*)
     echo 200
 else
     echo 404
