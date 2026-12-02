@@ -72,7 +72,7 @@ function nvm --description "A Node version manager for Fish"
                 set --local os (command uname -s | string lower)
                 set --local ext tar.gz
                 set --local arch (command uname -m)
-                set --local tarcmd tar
+                set --local tar_cmd tar
                 set --local target $nvm_data/$ver
 
                 switch $os
@@ -82,7 +82,7 @@ function nvm --description "A Node version manager for Fish"
                     case {msys_nt,mingw\*_nt}\*
                         set os win
                         set ext zip
-                        set tarcmd bsdtar
+                        set tar_cmd bsdtar
                         set target $nvm_data/$ver/bin
                     case \*
                         echo "nvm: unsupported operating system: \"$os\"" >&2
@@ -136,7 +136,7 @@ function nvm --description "A Node version manager for Fish"
                     return 1
                 end
 
-                if ! command $tarcmd --extract --gzip --strip-components=1 --directory $target --file $archive 2>/dev/null
+                if ! command $tar_cmd --extract --gzip --strip-components=1 --directory $target --file $archive 2>/dev/null
                     command rm -rf $nvm_data/$ver
                     echo "nvm: cannot extract Node $ver" >&2
                     return 1
