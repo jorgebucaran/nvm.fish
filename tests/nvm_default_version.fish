@@ -16,3 +16,6 @@ fish --command "nvm install lts"
 
 nvm_default_version=lts nvm use default
 @test "use default switches to nvm_default_version" (nvm current) = v26.13.1
+
+nvm_default_version=v22.11.0 nvm install default
+@test "install default installs nvm_default_version" (nvm current) = v22.11.0

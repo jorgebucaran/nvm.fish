@@ -33,6 +33,10 @@ function nvm --description "A Node version manager for Fish"
 
     set --local given_version $ver
 
+    if test "$ver" = default && test -n "$nvm_default_version"
+        set ver $nvm_default_version
+    end
+
     switch "$cmd"
         case -v --version
             echo "nvm, version 3.0.0"
@@ -173,10 +177,6 @@ function nvm --description "A Node version manager for Fish"
                 command npm install --global $_flag_silent $nvm_default_packages || true
             end
         case use
-            if test $ver = default && test -n "$nvm_default_version"
-                set ver $nvm_default_version
-            end
-
             _nvm_list |
                 string match --entire --regex -- (_nvm_version_regex $ver) |
                 string split --fields 1 " " |
@@ -216,10 +216,6 @@ function nvm --description "A Node version manager for Fish"
             if test -z "$ver"
                 echo "nvm: not enough arguments for command: \"$cmd\"" >&2
                 return 2
-            end
-
-            if test $ver = default && test -n "$nvm_default_version"
-                set ver $nvm_default_version
             end
 
             _nvm_list |

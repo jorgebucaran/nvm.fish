@@ -21,3 +21,5 @@ set --global nvm_default_version ""
 set --global nvm_default_version lts
 @test "use completes default if nvm_default_version is set" \
     (contains -- default (complete --do-complete "nvm use ")) $status -eq 0
+@test "install completes default if nvm_default_version is set" \
+    (contains -- default (complete --do-complete "nvm install ")) $status -eq 0
