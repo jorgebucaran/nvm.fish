@@ -61,7 +61,7 @@ function nvm --description "A Node version manager for Fish"
         case install
             _nvm_index_update || return
 
-            _nvm_index | string match --entire --regex -- (_nvm_version_regex $ver) | read ver alias
+            _nvm_index | string match --entire --regex -- (_nvm_version_regex $ver) | read --local ver alias
 
             if test -z "$ver"
                 echo "nvm: invalid version number or name: \"$given_version\"" >&2
@@ -96,7 +96,7 @@ function nvm --description "A Node version manager for Fish"
                     case x86_64
                         set arch x64
                     case arm64
-                        string match --quiet --regex "v(?<major>\d+)" $ver
+                        set --local major (string replace --regex -- '^v(\d+).*' '$1' $ver)
 
                         if test "$os" = darwin -a $major -lt 16
                             set arch x64
@@ -165,7 +165,10 @@ function nvm --description "A Node version manager for Fish"
                 set ver $nvm_default_version
             end
 
-            _nvm_list | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
+            _nvm_list |
+                string match --entire --regex -- (_nvm_version_regex $ver) |
+                string split --fields 1 " " |
+                read ver
 
             if test -z "$ver"
                 echo "nvm: not installed: \"$given_version\"" >&2
@@ -198,7 +201,8 @@ function nvm --description "A Node version manager for Fish"
             _nvm_list |
                 string match --invert system |
                 string match --entire --regex -- (_nvm_version_regex $ver) |
-                read ver __
+                string split --fields 1 " " |
+                read ver
 
             if test -z "$ver"
                 echo "nvm: not installed: \"$given_version\"" >&2
@@ -372,7 +376,8 @@ function _nvm_list_format --argument-names regex current
     set --local width (string length -- (string pad -- $versions)[1])
 
     for line in $lines[-1..1]
-        string match --quiet --regex -- '^(?<ver>\S+)(?<tags>.*)' $line
+        set --local ver (string split --fields 1 " " -- $line)
+        set --local tags (string replace -- $ver "" $line)
         set --local marker "   "
         test "$ver" = "$current" && set marker " ▶ "
         printf "%s%"$width"s%s\n" $marker $ver $tags
