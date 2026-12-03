@@ -23,7 +23,8 @@ nvm use 20
 @test "use prints nothing if the version is already in use" -z "$(nvm use 22)"
 
 set --append PATH (status dirname)/fixtures/system
-nvm use system
+@test "use leaves out the npm version if there is no npm" \
+    "$(nvm use system)" = "Now using Node v22.0.0 "(status dirname)/fixtures/system/node
 @test "use system switches to the Node installed without nvm" (nvm current) = system
 @test "use system takes nvm's version off PATH" \
     (command --search node) = (status dirname)/fixtures/system/node

@@ -183,7 +183,15 @@ function nvm --description "A Node version manager for Fish"
             set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
             test $ver != system && _nvm_version_activate $ver
 
-            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            set --query _flag_silent && return
+
+            _nvm_node_info | read --line --local node_version npm_version node_path
+
+            if test -n "$npm_version"
+                echo "Now using Node $node_version (npm $npm_version) $node_path"
+            else
+                echo "Now using Node $node_version $node_path"
+            end
         case deactivate
             set --query nvm_current_version || return 0
 
