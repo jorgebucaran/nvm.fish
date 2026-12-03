@@ -102,7 +102,7 @@ function nvm --description "A Node version manager for Fish"
                 case arm64
                     set --local major (string replace --regex -- '^v(\d+).*' '$1' $ver)
 
-                    if test "$os" = darwin -a $major -lt 16
+                    if test $os = darwin && test $major -lt 16
                         set arch x64
                     end
                 case armv6 armv6l
