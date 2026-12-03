@@ -347,9 +347,9 @@ function _nvm_version_activate --argument-names ver
 end
 
 function _nvm_node_info
-    set --local npm (command --search npm) &&
-        set --local npm_package_json (builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
-    test -n "$npm_package_json" || set --local npm_version (test -n "$npm" && command $npm --version)
+    set --local npm (command --search npm)
+    set --local npm_package_json (test -n "$npm" && builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
+    set --local npm_version (test -n "$npm" && test -z "$npm_package_json" && command $npm --version)
 
     _nvm_unexpand_tilde (command node --eval "
         console.log(process.version)
