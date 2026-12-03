@@ -142,7 +142,11 @@ function nvm --description "A Node version manager for Fish"
                     return 1
                 end
 
-                if ! command $tar_cmd --extract --gzip --strip-components=1 --directory $target --file $archive 2>/dev/null
+                if ! command $tar_cmd \
+                        --extract \
+                        --gzip \
+                        --strip-components=1 \
+                        --directory $target --file $archive 2>/dev/null
                     command rm -rf $temp
                     echo "nvm: cannot extract Node $ver" >&2
                     return 1
