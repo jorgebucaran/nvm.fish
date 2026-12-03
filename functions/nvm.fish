@@ -272,7 +272,6 @@ function _nvm_index_update
 
     for row in (string split \n <$file)[2..]
         set --local columns (string split \t -- $row)
-        test $columns[1] = v0.9.12 && break
 
         if test "$columns[10]" = -
             echo $columns[1]
