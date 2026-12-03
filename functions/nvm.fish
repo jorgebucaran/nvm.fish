@@ -70,7 +70,7 @@ function nvm --description "A Node version manager for Fish"
             _nvm_index | string match --entire --regex -- (_nvm_version_regex $ver) | read --local ver alias
 
             if test -z "$ver"
-                echo "nvm: invalid version number or name: \"$given_version\"" >&2
+                echo "nvm: version not found: \"$given_version\"" >&2
                 return 1
             end
 
