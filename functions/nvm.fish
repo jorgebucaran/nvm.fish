@@ -14,8 +14,8 @@ function nvm --description "A Node version manager for Fish"
 
     if test -z "$ver" && contains -- "$cmd" install use
         for name in .nvmrc .node-version
-            if set file (_nvm_find_up $PWD $name) && string trim <$file | read ver
-                break
+            if set --local file (_nvm_find_up $PWD $name)
+                string trim <$file | read ver && break
             end
         end
 
