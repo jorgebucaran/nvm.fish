@@ -14,8 +14,14 @@ function nvm --description "A Node version manager for Fish"
 
     if test -z "$ver" && contains -- "$cmd" install use
         for name in .nvmrc .node-version
-            if set --local file (_nvm_find_up $PWD $name)
-                string trim <$file | read ver && break
+            set --local dir $PWD
+
+            while ! test -e $dir/$name
+                set dir (string replace --regex -- '/[^/]+$' "" $dir) || break
+            end
+
+            if test -e $dir/$name
+                string trim <$dir/$name | read ver && break
             end
         end
 
@@ -246,14 +252,6 @@ function nvm --description "A Node version manager for Fish"
             echo "nvm: unknown command or option: \"$cmd\" (see nvm -h for usage)" >&2
             return 2
     end
-end
-
-function _nvm_find_up --argument-names path file
-    while ! test -e "$path/$file"
-        set path (string replace --regex -- '/[^/]*$' "" $path) || return
-    end
-
-    echo $path/$file
 end
 
 function _nvm_index_update
