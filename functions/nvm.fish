@@ -67,7 +67,9 @@ function nvm --description "A Node version manager for Fish"
         case install
             _nvm_index_update || return
 
-            _nvm_index | string match --entire --regex -- (_nvm_version_regex $ver) | read --local ver alias
+            _nvm_index |
+                string match --entire --regex -- (_nvm_version_regex $ver) |
+                read --local ver alias
 
             if test -z "$ver"
                 echo "nvm: version not found: \"$given_version\"" >&2
@@ -187,12 +189,16 @@ function nvm --description "A Node version manager for Fish"
 
             contains -- $ver (_nvm_current) && return
 
-            set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
+            if set --query nvm_current_version
+                _nvm_version_deactivate $nvm_current_version
+            end
+
             test $ver != system && _nvm_version_activate $ver
 
             set --query _flag_silent && return
 
-            _nvm_node_info | read --line --local node_version npm_version node_path
+            _nvm_node_info |
+                read --line --local node_version npm_version node_path
 
             if test -n "$npm_version"
                 echo "Now using Node $node_version (npm $npm_version) $node_path"
@@ -231,7 +237,11 @@ function nvm --description "A Node version manager for Fish"
 
             command rm -rf $nvm_data/$ver
 
-            set --query _flag_silent || printf "Uninstalled Node %s %s\n" $ver (_nvm_unexpand_tilde "$nvm_data/$ver/bin/node")
+            if ! set --query _flag_silent
+                printf "Uninstalled Node %s %s\n" $ver (
+                    _nvm_unexpand_tilde "$nvm_data/$ver/bin/node"
+                )
+            end
         case current
             _nvm_current
         case ls list
@@ -303,17 +313,23 @@ function _nvm_version_regex --argument-names ver
     end
 
     if string match --quiet --regex -- '^v?\d' $ver
-        string trim --left --chars v -- $ver |
-            string trim --right --chars . |
-            string escape --style=regex |
-            read --local number
+        set --local number (
+            string trim --left --chars v -- $ver |
+                string trim --right --chars . |
+                string escape --style=regex
+        )
 
-        set --query nvm_alpha || string match --quiet -- "*alpha*" $ver || set number $number'(?!\S*-alpha)'
+        if ! set --query nvm_alpha && ! string match --quiet -- "*alpha*" $ver
+            set number $number'(?!\S*-alpha)'
+        end
+
         echo '^v'$number'(?:[. ]|$)'
     else
-        string lower -- $ver |
-            string replace -- lts/\* lts |
-            string escape --style=regex | read --local name
+        set --local name (
+            string lower -- $ver |
+                string replace -- lts/\* lts |
+                string escape --style=regex
+        )
         echo '\b'$name'(?:/\w+)?(?: |$)'
     end
 end
@@ -338,7 +354,8 @@ end
 function _nvm_current
     set --local node (command --search node) || return 1
 
-    if set --query nvm_current_version && test "$node" = "$nvm_data/$nvm_current_version/bin/node"
+    if set --query nvm_current_version &&
+            test "$node" = "$nvm_data/$nvm_current_version/bin/node"
         echo $nvm_current_version
     else
         echo system
@@ -362,8 +379,13 @@ end
 
 function _nvm_node_info
     set --local npm (command --search npm)
-    set --local npm_package_json (test -n "$npm" && builtin realpath $npm | string replace --filter -- bin/npm-cli.js package.json)
-    set --local npm_version (test -n "$npm" && test -z "$npm_package_json" && command $npm --version)
+    set --local npm_package_json (
+        test -n "$npm" && builtin realpath $npm |
+            string replace --filter -- bin/npm-cli.js package.json
+    )
+    set --local npm_version (
+        test -n "$npm" && test -z "$npm_package_json" && command $npm --version
+    )
 
     _nvm_unexpand_tilde (command node --eval "
         console.log(process.version)
@@ -387,7 +409,10 @@ end
 
 function _nvm_list_format --argument-names regex current
     read --null --local input
-    set --local lines (string split --no-empty \n -- $input | string match --entire --regex -- "(?n)$regex")
+    set --local lines (
+        string split --no-empty \n -- $input |
+            string match --entire --regex -- "(?n)$regex"
+    )
     set --query lines[1] || return
 
     set --local versions (string split --fields 1 " " -- $lines)
@@ -404,7 +429,11 @@ end
 
 function _nvm_installed
     set --local paths $nvm_data/v*/
-    set --local regex (string replace --regex -- '.*/(.+)/$' '$1' $paths | string escape --style=regex | string join '|')
+    set --local regex (
+        string replace --regex -- '.*/(.+)/$' '$1' $paths |
+            string escape --style=regex |
+            string join '|'
+    )
     if test -n "$regex"
         string match --entire --regex -- "^(?:$regex)(?: |\$)" $argv
     end

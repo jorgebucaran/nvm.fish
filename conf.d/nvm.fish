@@ -17,6 +17,7 @@ end
 
 status is-interactive || exit
 
-if test -n "$nvm_default_version" && ! contains -- "$nvm_data/$nvm_current_version/bin" $PATH
+if test -n "$nvm_default_version" &&
+        ! contains -- "$nvm_data/$nvm_current_version/bin" $PATH
     nvm use --silent $nvm_default_version
 end

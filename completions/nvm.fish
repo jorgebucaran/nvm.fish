@@ -14,7 +14,9 @@ complete --command nvm --exclusive --condition __fish_use_subcommand --arguments
 complete --command nvm --exclusive --condition "__fish_seen_subcommand_from install" --arguments "(
     _nvm_index | string split ' '
 )"
-complete --command nvm --exclusive --condition "__fish_seen_subcommand_from use" --arguments "(_nvm_list | string split ' ')"
+complete --command nvm --exclusive --condition "__fish_seen_subcommand_from use" --arguments "(
+    _nvm_list | string split ' '
+)"
 complete --command nvm --exclusive --condition "__fish_seen_subcommand_from uninstall" --arguments "(
     _nvm_list | string split ' ' | string match --invert system
 )"
