@@ -132,7 +132,7 @@ New shells switch to this version before Fish reads `config.fish`, so set it at 
 
 ### `nvm_default_packages`
 
-npm packages to install globally each time `nvm install` switches to a version.
+npm packages to install globally each time `nvm install` downloads a version.
 
 ```console
 set --universal nvm_default_packages pnpm typescript

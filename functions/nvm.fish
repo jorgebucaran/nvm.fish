@@ -50,7 +50,7 @@ function nvm --description "A Node version manager for Fish"
             echo "       nvm_arch                 Override architecture, e.g. x64-musl"
             echo "       nvm_mirror               Use a mirror for downloading Node"
             echo "       nvm_default_version      Set the default version for new shells"
-            echo "       nvm_default_packages     Install npm packages globally each time nvm install switches to a version"
+            echo "       nvm_default_packages     Install npm packages globally each time nvm install downloads a version"
             echo "       nvm_data                 Set the directory where nvm keeps Node versions"
             echo "       nvm_alpha                Include alpha versions in latest and version numbers"
             echo "Examples:"
@@ -68,95 +68,96 @@ function nvm --description "A Node version manager for Fish"
                 return 1
             end
 
-            if test ! -e $nvm_data/$ver
-                set --local os (command uname -s | string lower)
-                set --local ext tar.gz
-                set --local arch (command uname -m)
-                set --local tar_cmd tar
-                set --local temp $nvm_data/.temp.$fish_pid
-                set --local target $temp/$ver
-
-                switch $os
-                    case aix
-                        set arch ppc64
-                    case sunos linux darwin
-                    case {msys_nt,mingw\*_nt}\*
-                        set os win
-                        set ext zip
-                        set tar_cmd bsdtar
-                        set target $temp/$ver/bin
-                    case \*
-                        echo "nvm: unsupported operating system: \"$os\"" >&2
-                        return 1
-                end
-
-                switch $arch
-                    case i\*86
-                        set arch x86
-                    case x86_64
-                        set arch x64
-                    case arm64
-                        set --local major (string replace --regex -- '^v(\d+).*' '$1' $ver)
-
-                        if test "$os" = darwin -a $major -lt 16
-                            set arch x64
-                        end
-                    case armv6 armv6l
-                        set arch armv6l
-                    case armv7 armv7l
-                        set arch armv7l
-                    case armv8 armv8l aarch64
-                        set arch arm64
-                end
-
-                set --query nvm_arch && set arch $nvm_arch
-                set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
-
-                set --local dir "node-$ver-$os-$arch"
-                set --local url $nvm_mirror/$ver/$dir.$ext
-                set --local archive $temp/$dir.$ext
-                set --local progress silent
-
-                for temp_dir in $nvm_data/.temp.*
-                    set --local pid (string replace -- $nvm_data/.temp. "" $temp_dir)
-                    command kill -0 $pid 2>/dev/null || command rm -rf $temp_dir
-                end
-
-                command rm -rf $temp
-                command mkdir -p $target
-
-                if ! set --query _flag_silent
-                    isatty stderr && set progress progress-bar
-
-                    echo "Installing Node $ver $alias"
-                    echo "Downloading $url"
-                end >&2
-
-                set --local error (_nvm_download $url $archive --$progress)
-
-                test $progress = progress-bar && echo -en "\033[F\033[2K" >&2
-
-                if test -n "$error"
-                    command rm -rf $temp
-                    echo "nvm: cannot download Node $ver: \"$url\" ($error)" >&2
-                    return 1
-                end
-
-                if ! command $tar_cmd \
-                        --extract \
-                        --gzip \
-                        --strip-components=1 \
-                        --directory $target --file $archive 2>/dev/null
-                    command rm -rf $temp
-                    echo "nvm: cannot extract Node $ver" >&2
-                    return 1
-                end
-
-                test -e $nvm_data/$ver || command mv $temp/$ver $nvm_data/$ver
-                command rm -rf $temp
+            if test -e $nvm_data/$ver
+                nvm use $_flag_silent $ver
+                return
             end
 
-            contains -- $ver (_nvm_current) && return
+            set --local os (command uname -s | string lower)
+            set --local ext tar.gz
+            set --local arch (command uname -m)
+            set --local tar_cmd tar
+            set --local temp $nvm_data/.temp.$fish_pid
+            set --local target $temp/$ver
+
+            switch $os
+                case aix
+                    set arch ppc64
+                case sunos linux darwin
+                case {msys_nt,mingw\*_nt}\*
+                    set os win
+                    set ext zip
+                    set tar_cmd bsdtar
+                    set target $temp/$ver/bin
+                case \*
+                    echo "nvm: unsupported operating system: \"$os\"" >&2
+                    return 1
+            end
+
+            switch $arch
+                case i\*86
+                    set arch x86
+                case x86_64
+                    set arch x64
+                case arm64
+                    set --local major (string replace --regex -- '^v(\d+).*' '$1' $ver)
+
+                    if test "$os" = darwin -a $major -lt 16
+                        set arch x64
+                    end
+                case armv6 armv6l
+                    set arch armv6l
+                case armv7 armv7l
+                    set arch armv7l
+                case armv8 armv8l aarch64
+                    set arch arm64
+            end
+
+            set --query nvm_arch && set arch $nvm_arch
+            set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
+
+            set --local dir "node-$ver-$os-$arch"
+            set --local url $nvm_mirror/$ver/$dir.$ext
+            set --local archive $temp/$dir.$ext
+            set --local progress silent
+
+            for temp_dir in $nvm_data/.temp.*
+                set --local pid (string replace -- $nvm_data/.temp. "" $temp_dir)
+                command kill -0 $pid 2>/dev/null || command rm -rf $temp_dir
+            end
+
+            command rm -rf $temp
+            command mkdir -p $target
+
+            if ! set --query _flag_silent
+                isatty stderr && set progress progress-bar
+
+                echo "Installing Node $ver $alias"
+                echo "Downloading $url"
+            end >&2
+
+            set --local error (_nvm_download $url $archive --$progress)
+
+            test $progress = progress-bar && echo -en "\033[F\033[2K" >&2
+
+            if test -n "$error"
+                command rm -rf $temp
+                echo "nvm: cannot download Node $ver: \"$url\" ($error)" >&2
+                return 1
+            end
+
+            if ! command $tar_cmd \
+                    --extract \
+                    --gzip \
+                    --strip-components=1 \
+                    --directory $target --file $archive 2>/dev/null
+                command rm -rf $temp
+                echo "nvm: cannot extract Node $ver" >&2
+                return 1
+            end
+
+            test -e $nvm_data/$ver || command mv $temp/$ver $nvm_data/$ver
+            command rm -rf $temp
 
             nvm use $_flag_silent $ver
 
