@@ -300,15 +300,24 @@ function _nvm_index
 end
 
 function _nvm_version_regex --argument-names ver
-    string match --quiet --ignore-case -- alpha "$ver" && echo -alpha && return
+    if string match --quiet --ignore-case -- alpha $ver
+        echo -alpha
+        return
+    end
 
-    set --local number (string replace --all --regex -- '^v|\.$|/\*$' '' $ver | string escape --style=regex)
-    set --query nvm_alpha || string match --quiet -- "*alpha*" "$ver" || set number $number'(?!\S*-alpha)'
+    if string match --quiet --regex -- '^v?\d' $ver
+        string trim --left --chars v -- $ver |
+            string trim --right --chars . |
+            string escape --style=regex |
+            read --local number
 
-    if string match --quiet --regex -- '^\d' $number
+        set --query nvm_alpha || string match --quiet -- "*alpha*" $ver || set number $number'(?!\S*-alpha)'
         echo '^v'$number'(?:[. ]|$)'
     else
-        string lower '\b'$number'(?:/\w+)?(?: |$)'
+        string lower -- $ver |
+            string replace -- lts/\* lts |
+            string escape --style=regex | read --local name
+        echo '\b'$name'(?:/\w+)?(?: |$)'
     end
 end
 
