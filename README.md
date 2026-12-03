@@ -6,10 +6,9 @@ Different projects need different versions of Node. nvm.fish installs and switch
 
 nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github.com/nvm-sh/nvm) or Bash to use it.
 
-- Completes commands and versions with <kbd>Tab</kbd>
-- Reads `.nvmrc` and `.node-version` files
+- Completes commands and Node versions with <kbd>Tab</kbd>
+- Works with `.nvmrc` and `.node-version` files
 - Follows the [XDG Base Directory](https://specifications.freedesktop.org/basedir/latest/) spec
-- Needs no setup
 
 ## Installation
 
