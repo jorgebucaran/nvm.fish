@@ -13,6 +13,8 @@ set --global nvm_mirror https://nodejs.org/index-only
 nvm install 22
 @test "install fails if the mirror doesn't have the version" $status -eq 1
 @test "install leaves nothing behind if the download fails" ! -e $nvm_data/v22.23.5
+@test "install leaves no temporary folders behind if the download fails" \
+    (count $nvm_data/.*/) -eq 0
 
 set --global nvm_mirror https://nodejs.org/missing
 set index "$(command cat $nvm_data/.index)"

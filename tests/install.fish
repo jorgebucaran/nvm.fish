@@ -48,3 +48,14 @@ set --global nvm_mirror https://nodejs.org/index-only
 nvm install lts
 @test "install switches to a version you have without downloading it" \
     (nvm current) = v26.13.1
+
+set --erase nvm_mirror
+nvm uninstall 26
+fish --command 'curl_stub_kill=$fish_pid nvm install 26'
+@test "install doesn't count a stopped install as installed" -z "$(nvm list v26)"
+
+nvm install 26
+@test "install installs a version again after a stopped install" \
+    (nvm current) = v26.13.1
+@test "install leaves no temporary folders behind after a stopped install" \
+    (count $nvm_data/.*/) -eq 0

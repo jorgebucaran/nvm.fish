@@ -13,6 +13,7 @@ else if test -f $fixtures/$path
     command cat $fixtures/$path >$_flag_output
     echo 200
 else if test -d $fixtures/$path
+    set --query curl_stub_kill && command kill -9 $curl_stub_kill
     command tar -czf $_flag_output -C $fixtures/$path (path basename $fixtures/$path/*)
     echo 200
 else

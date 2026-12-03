@@ -73,7 +73,8 @@ function nvm --description "A Node version manager for Fish"
                 set --local ext tar.gz
                 set --local arch (command uname -m)
                 set --local tar_cmd tar
-                set --local target $nvm_data/$ver
+                set --local temp $nvm_data/.temp.$fish_pid
+                set --local target $temp/$ver
 
                 switch $os
                     case aix
@@ -83,7 +84,7 @@ function nvm --description "A Node version manager for Fish"
                         set os win
                         set ext zip
                         set tar_cmd bsdtar
-                        set target $nvm_data/$ver/bin
+                        set target $temp/$ver/bin
                     case \*
                         echo "nvm: unsupported operating system: \"$os\"" >&2
                         return 1
@@ -113,9 +114,15 @@ function nvm --description "A Node version manager for Fish"
 
                 set --local dir "node-$ver-$os-$arch"
                 set --local url $nvm_mirror/$ver/$dir.$ext
-                set --local archive $nvm_data/$ver/$dir.$ext
+                set --local archive $temp/$dir.$ext
                 set --local progress silent
 
+                for temp_dir in $nvm_data/.temp.*
+                    set --local pid (string replace -- $nvm_data/.temp. "" $temp_dir)
+                    command kill -0 $pid 2>/dev/null || command rm -rf $temp_dir
+                end
+
+                command rm -rf $temp
                 command mkdir -p $target
 
                 if ! set --query _flag_silent
@@ -130,18 +137,19 @@ function nvm --description "A Node version manager for Fish"
                 test $progress = progress-bar && echo -en "\033[F\033[2K" >&2
 
                 if test -n "$error"
-                    command rm -rf $nvm_data/$ver
+                    command rm -rf $temp
                     echo "nvm: cannot download Node $ver: \"$url\" ($error)" >&2
                     return 1
                 end
 
                 if ! command $tar_cmd --extract --gzip --strip-components=1 --directory $target --file $archive 2>/dev/null
-                    command rm -rf $nvm_data/$ver
+                    command rm -rf $temp
                     echo "nvm: cannot extract Node $ver" >&2
                     return 1
                 end
 
-                command rm $archive
+                test -e $nvm_data/$ver || command mv $temp/$ver $nvm_data/$ver
+                command rm -rf $temp
             end
 
             if ! contains -- $ver (_nvm_current)
