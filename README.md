@@ -140,7 +140,7 @@ set --universal nvm_default_packages pnpm typescript
 
 ### `nvm_data`
 
-Where nvm.fish keeps Node versions. The default is `$XDG_DATA_HOME/nvm`, which is `~/.local/share/nvm` if `XDG_DATA_HOME` isn't set.
+Where nvm.fish keeps Node versions. The default is `$XDG_DATA_HOME/nvm`, which is `~/.local/share/nvm` if `XDG_DATA_HOME` isn't set. Removing nvm.fish with `fisher remove jorgebucaran/nvm.fish` deletes this directory and every Node version in it.
 
 ### `nvm_mirror`
 
