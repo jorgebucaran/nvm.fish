@@ -156,13 +156,12 @@ function nvm --description "A Node version manager for Fish"
                 command rm -rf $temp
             end
 
-            if ! contains -- $ver (_nvm_current)
-                set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
-                _nvm_version_activate $ver
+            contains -- $ver (_nvm_current) && return
 
-                set --query nvm_default_packages[1] && command npm install --global $_flag_silent $nvm_default_packages
+            nvm use $_flag_silent $ver
 
-                set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
+            if set --query nvm_default_packages[1]
+                command npm install --global $_flag_silent $nvm_default_packages || true
             end
         case use
             if test $ver = default && test -n "$nvm_default_version"
@@ -179,12 +178,12 @@ function nvm --description "A Node version manager for Fish"
                 return 1
             end
 
-            if ! contains -- $ver (_nvm_current)
-                set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
-                test $ver != system && _nvm_version_activate $ver
+            contains -- $ver (_nvm_current) && return
 
-                set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
-            end
+            set --query nvm_current_version && _nvm_version_deactivate $nvm_current_version
+            test $ver != system && _nvm_version_activate $ver
+
+            set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
         case deactivate
             set --query nvm_current_version || return 0
 
