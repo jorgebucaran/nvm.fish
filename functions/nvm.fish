@@ -153,7 +153,9 @@ function nvm --description "A Node version manager for Fish"
                 set --query _flag_silent || printf "Now using Node %s (npm %s) %s\n" (_nvm_node_info)
             end
         case use
-            test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
+            if test $ver = default && test -n "$nvm_default_version"
+                set ver $nvm_default_version
+            end
 
             _nvm_list | string match --entire --regex -- (_nvm_version_regex $ver) | read ver __
 
@@ -181,7 +183,9 @@ function nvm --description "A Node version manager for Fish"
                 return 2
             end
 
-            test $ver = default && test -n "$nvm_default_version" && set ver $nvm_default_version
+            if test $ver = default && test -n "$nvm_default_version"
+                set ver $nvm_default_version
+            end
 
             _nvm_list |
                 string match --invert system |
@@ -208,7 +212,9 @@ function nvm --description "A Node version manager for Fish"
             set --local index (_nvm_index)
 
             for line in (_nvm_installed $index)
-                set --local i (contains --index -- $line $index) && set index[$i] "$line ✓"
+                if set --local i (contains --index -- $line $index)
+                    set index[$i] "$line ✓"
+                end
             end
 
             string join \n -- $index | _nvm_list_format "$argv[2]" (_nvm_current)
@@ -368,5 +374,7 @@ end
 function _nvm_installed
     set --local paths $nvm_data/v*/
     set --local regex (string replace --regex -- '.*/(.+)/$' '$1' $paths | string escape --style=regex | string join '|')
-    test -n "$regex" && string match --entire --regex -- "^(?:$regex)(?: |\$)" $argv
+    if test -n "$regex"
+        string match --entire --regex -- "^(?:$regex)(?: |\$)" $argv
+    end
 end
