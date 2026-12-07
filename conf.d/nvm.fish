@@ -10,9 +10,9 @@ function _nvm_uninstall --on-event nvm_uninstall
 
     nvm deactivate --silent
 
-    set --erase (set --names | string match -- "nvm*")
+    set --erase (set --names | string match -- 'nvm*')
 
-    functions --erase (functions --all | string match -- "_nvm_*")
+    functions --erase (functions --all | string match -- '_nvm_*')
 end
 
 status is-interactive || exit

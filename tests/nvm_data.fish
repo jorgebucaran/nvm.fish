@@ -1,10 +1,10 @@
 source (status dirname)/fixtures/sandbox.fish
 
 nvm install 22
-@test "install puts versions in \$XDG_DATA_HOME/nvm by default" \
+@test 'install puts versions in $XDG_DATA_HOME/nvm by default' \
     -x $XDG_DATA_HOME/nvm/v22.23.5/bin/node
 nvm uninstall 22
 
 set --global nvm_data ~/.nvm
 nvm install 22
-@test "install puts versions in nvm_data" -x ~/.nvm/v22.23.5/bin/node
+@test 'install puts versions in nvm_data' -x ~/.nvm/v22.23.5/bin/node

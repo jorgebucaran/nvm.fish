@@ -3,7 +3,7 @@
 argparse --ignore-unknown o/output= -- $argv
 
 set --local fixtures (status dirname)/../fixtures
-set --local path (string replace -- https:// "" $argv[-1])
+set --local path (string replace -- https:// '' $argv[-1])
 set --local host (string split --fields 1 / -- $path)
 
 if ! test -d $fixtures/$host
