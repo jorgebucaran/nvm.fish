@@ -2,7 +2,7 @@
 
 > A Node version manager for [Fish](https://fishshell.com).
 
-Different projects need different versions of Node. nvm.fish installs and switches between them, shell by shell, so you can sail from project to project without touching your system's Node.
+Different projects need different versions of Node. nvm.fish installs and switches between them, shell by shell, so you can sail from project to project without touching your system Node.
 
 nvm.fish is written from scratch in Fish. You don't need [nvm.sh](https://github.com/nvm-sh/nvm) or Bash to use it.
 
@@ -54,7 +54,7 @@ Node also publishes [alpha versions](https://nodejs.org/en/blog/announcements/ev
 nvm use 22
 ```
 
-`nvm use system` switches to your system's Node, if you have one. That's the Node you installed without nvm.fish. `nvm deactivate` removes the version in use from `PATH`, so `node` runs your system's Node if you have one. `nvm current` prints the version in use.
+`nvm use system` switches to your system Node, if you have one. That's the Node you installed without nvm.fish. `nvm deactivate` removes the version in use from `PATH`, so `node` runs your system Node if you have one. `nvm current` prints the version in use.
 
 ```console
 $ nvm current
@@ -63,7 +63,7 @@ v22.23.5
 
 ### Listing versions
 
-`nvm list` shows the versions you have installed, oldest first. ▶ marks the version in use, and `system` is your system's Node.
+`nvm list` shows the versions you have installed, oldest first. ▶ marks the version in use, and `system` is your system Node.
 
 ```console
 $ nvm list

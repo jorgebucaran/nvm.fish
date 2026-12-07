@@ -14,4 +14,4 @@ nvm uninstall 22
 
 set --append PATH (status dirname)/fixtures/system
 nvm uninstall system
-@test "uninstall fails for your system's Node" $status -eq 1
+@test 'uninstall fails for your system Node' $status -eq 1

@@ -67,7 +67,7 @@ function nvm --description 'A Node version manager for Fish'
             echo '       nvm install latest       Install the newest version of Node'
             echo '       nvm install alpha        Install the newest alpha version of Node'
             echo '       nvm use 14.15.1          Switch to Node version 14.15.1'
-            echo "       nvm use system           Switch to your system's Node"
+            echo '       nvm use system           Switch to your system Node'
         case install
             _nvm_index_update || return
 
