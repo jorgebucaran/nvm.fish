@@ -7,7 +7,7 @@ function nvm --description 'A Node version manager for Fish'
     set --local cmd $argv[1]
     set --local ver $argv[2]
 
-    if test -z "$cmd"
+    if ! set --query argv[1]
         nvm --help >&2
         return 2
     end
