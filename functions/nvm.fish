@@ -152,7 +152,7 @@ function nvm --description 'A Node version manager for Fish'
 
             test $progress = progress-bar && echo -n \e\[F\e\[2K >&2
 
-            if test -n "$error"
+            if set --query error[1]
                 command rm -rf $temp
                 echo "nvm: cannot download Node $ver: '$url' ($error)" >&2
                 return 1
@@ -193,7 +193,7 @@ function nvm --description 'A Node version manager for Fish'
                 _nvm_version_deactivate $nvm_current_version
             end
 
-            test $ver != system && _nvm_version_activate $ver
+            test $ver = system || _nvm_version_activate $ver
 
             set --query _flag_silent && return
 
@@ -270,7 +270,7 @@ function _nvm_index_update --description 'Download the Node index'
 
     set --local error (_nvm_download $url $file --compressed --silent 2>/dev/null)
 
-    if test -n "$error"
+    if set --query error[1]
         command rm -f $file
         echo "nvm: cannot download the Node index: '$url' ($error)" >&2
         return 1
@@ -339,11 +339,16 @@ function _nvm_download --description 'Download a file, and print the reason if i
         read --line --local http_code curl_error
     set --local curl_status $pipestatus[1]
 
-    if test -n "$http_code" && test $http_code -ge 400
-        echo "HTTP $http_code"
-    else if test $curl_status -ne 0
-        test -n "$curl_error" || set curl_error "curl error $curl_status"
-        echo $curl_error
+    switch "$http_code $curl_status"
+        case '4*' '5*'
+            echo "HTTP $http_code"
+        case '* 0'
+        case '*'
+            if test -n "$curl_error"
+                echo $curl_error
+            else
+                echo "curl error $curl_status"
+            end
     end
 end
 
@@ -376,8 +381,9 @@ end
 function _nvm_node_info --description 'Print the Node version, npm version and path of the Node in use'
     set --local npm (command --search npm)
     set --local npm_package_json (
-        test -n "$npm" && builtin realpath $npm |
-            string replace --filter -- bin/npm-cli.js package.json
+        test -n "$npm" &&
+            builtin realpath $npm |
+                string replace --filter -- bin/npm-cli.js package.json
     )
     set --local npm_version (
         test -n "$npm" && test -z "$npm_package_json" && command $npm --version
