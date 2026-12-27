@@ -258,7 +258,7 @@ function nvm --description 'A Node version manager for Fish'
     end
 end
 
-function _nvm_index_update --description 'Download the Node index'
+function _nvm_index_update
     set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
 
     set --local url $nvm_mirror/index.tab
@@ -287,7 +287,7 @@ function _nvm_index_update --description 'Download the Node index'
     command rm $file
 end
 
-function _nvm_index --description 'List available Node versions'
+function _nvm_index
     test -s $nvm_data/.index || return
 
     set --local index (string split \n <$nvm_data/.index)
@@ -300,7 +300,7 @@ function _nvm_index --description 'List available Node versions'
     string join \n -- $index
 end
 
-function _nvm_version_regex --description 'Print a regex that matches a version number or name' --argument-names v
+function _nvm_version_regex --argument-names v
     if string match --quiet --ignore-case -- alpha $v
         echo -alpha
         return
@@ -328,7 +328,7 @@ function _nvm_version_regex --description 'Print a regex that matches a version 
     end
 end
 
-function _nvm_download --description 'Download a file, and print the reason if it fails' --argument-names url file
+function _nvm_download --argument-names url file
     command curl \
         --disable \
         --location \
@@ -350,7 +350,7 @@ function _nvm_download --description 'Download a file, and print the reason if i
     end
 end
 
-function _nvm_current --description 'Print the Node version in use'
+function _nvm_current
     set --local node (command --search node) || return 1
 
     if set --query nvm_current_version &&
@@ -361,7 +361,7 @@ function _nvm_current --description 'Print the Node version in use'
     end
 end
 
-function _nvm_version_deactivate --description 'Deactivate a Node version in the current shell' --argument-names v
+function _nvm_version_deactivate --argument-names v
     if test "$nvm_current_version" = "$v"
         set --erase nvm_current_version
     end
@@ -371,12 +371,12 @@ function _nvm_version_deactivate --description 'Deactivate a Node version in the
     end
 end
 
-function _nvm_version_activate --description 'Activate a Node version in the current shell' --argument-names v
+function _nvm_version_activate --argument-names v
     set --global --export nvm_current_version $v
     set --prepend PATH $nvm_data/$v/bin
 end
 
-function _nvm_node_info --description 'Print the Node version, npm version and path of the Node in use'
+function _nvm_node_info
     set --local npm (command --search npm)
     set --local npm_package_json (
         test -n "$npm" &&
@@ -394,7 +394,7 @@ function _nvm_node_info --description 'Print the Node version, npm version and p
     ' "$npm_package_json" "$npm_version")
 end
 
-function _nvm_list --description 'List installed Node versions'
+function _nvm_list
     _nvm_installed (_nvm_index)
 
     if command --all node | string match --quiet --invert -- "$nvm_data/*"
@@ -402,12 +402,12 @@ function _nvm_list --description 'List installed Node versions'
     end
 end
 
-function _nvm_unexpand_tilde --description 'Replace $HOME with ~ in $argv'
+function _nvm_unexpand_tilde
     set --local home (string escape --style=regex -- ~)
     string replace --regex -- "^$home/" '~/' $argv
 end
 
-function _nvm_list_format --description 'Print versions as a table, marking the one in use' --argument-names regex current
+function _nvm_list_format --argument-names regex current
     read --null --local input
     set --local lines (
         string split --no-empty \n -- $input |
@@ -427,7 +427,7 @@ function _nvm_list_format --description 'Print versions as a table, marking the 
     end
 end
 
-function _nvm_installed --description 'Select installed versions from the Node index'
+function _nvm_installed
     set --local paths $nvm_data/v*/
     set --local regex (
         string replace --regex -- '.*/(.+)/$' '$1' $paths |
