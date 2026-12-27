@@ -6,14 +6,16 @@ set --local fixtures (status dirname)/../fixtures
 set --local path (string replace -- https:// '' $argv[-1])
 set --local host (string split --fields 1 / -- $path)
 
-if ! test -d $fixtures/$host
+if not test -d $fixtures/$host
     echo 000
     exit 6
 else if test -f $fixtures/$path
     command cat $fixtures/$path >$_flag_output
     echo 200
 else if test -d $fixtures/$path
-    set --query curl_stub_kill && command kill -9 $curl_stub_kill
+    set --query curl_stub_kill
+    and command kill -9 $curl_stub_kill
+
     command tar -czf $_flag_output -C $fixtures/$path (path basename $fixtures/$path/*)
     echo 200
 else

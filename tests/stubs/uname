@@ -1,7 +1,10 @@
 #!/usr/bin/env fish
 
-set --query uname_stub_s || set uname_stub_s Linux
-set --query uname_stub_m || set uname_stub_m x86_64
+set --query uname_stub_s
+or set uname_stub_s Linux
+
+set --query uname_stub_m
+or set uname_stub_m x86_64
 
 switch $argv
     case -s

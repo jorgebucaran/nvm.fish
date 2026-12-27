@@ -2,26 +2,30 @@ set --query XDG_DATA_HOME || set --local XDG_DATA_HOME ~/.local/share
 set --query nvm_data || set --global nvm_data $XDG_DATA_HOME/nvm
 
 function nvm --description 'A Node version manager for Fish'
-    argparse --ignore-unknown s/silent -- $argv || return
+    argparse --ignore-unknown s/silent -- $argv
+    or return
 
     set --local command $argv[1]
     set --local given_version $argv[2]
 
-    if ! set --query argv[1]
+    if not set --query argv[1]
         nvm --help >&2
         return 2
     end
 
-    if test -z "$given_version" && contains -- "$command" install use
+    if test -z "$given_version"
+        and contains -- "$command" install use
         for name in .nvmrc .node-version
             set --local dir $PWD
 
-            while ! test -e $dir/$name
-                set dir (string replace --regex -- '/[^/]+$' '' $dir) || break
+            while not test -e $dir/$name
+                set dir (string replace --regex -- '/[^/]+$' '' $dir)
+                or break
             end
 
             if test -e $dir/$name
-                string trim <$dir/$name | read given_version && break
+                string trim <$dir/$name | read given_version
+                and break
             end
         end
 
@@ -31,7 +35,8 @@ function nvm --description 'A Node version manager for Fish'
         end
     end
 
-    if test "$given_version" = default && test -n "$nvm_default_version"
+    if test "$given_version" = default
+        and test -n "$nvm_default_version"
         set given_version $nvm_default_version
     end
 
@@ -67,7 +72,8 @@ function nvm --description 'A Node version manager for Fish'
             echo '       nvm use 14.15.1          Switch to Node version 14.15.1'
             echo '       nvm use system           Switch to your system Node'
         case install
-            _nvm_index_update || return
+            _nvm_index_update
+            or return
 
             _nvm_index |
                 string match --entire --regex -- (_nvm_version_regex $given_version) |
@@ -112,7 +118,8 @@ function nvm --description 'A Node version manager for Fish'
                 case arm64
                     set --local major (string replace --regex -- '^v(\d+).*' '$1' $resolved_version)
 
-                    if test $os = darwin && test $major -lt 16
+                    if test $os = darwin
+                        and test $major -lt 16
                         set arch x64
                     end
                 case armv6 armv6l
@@ -123,8 +130,11 @@ function nvm --description 'A Node version manager for Fish'
                     set arch arm64
             end
 
-            set --query nvm_arch && set arch $nvm_arch
-            set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
+            set --query nvm_arch
+            and set arch $nvm_arch
+
+            set --query nvm_mirror
+            or set --local nvm_mirror https://nodejs.org/dist
 
             set --local dir "node-$resolved_version-$os-$arch"
             set --local url $nvm_mirror/$resolved_version/$dir.$ext
@@ -133,14 +143,16 @@ function nvm --description 'A Node version manager for Fish'
 
             for temp_dir in $nvm_data/.temp.*
                 set --local pid (string replace -- $nvm_data/.temp. '' $temp_dir)
-                command kill -0 $pid 2>/dev/null || command rm -rf $temp_dir
+                command kill -0 $pid 2>/dev/null
+                or command rm -rf $temp_dir
             end
 
             command rm -rf $temp
             command mkdir -p $target
 
-            if ! set --query _flag_silent
-                isatty stderr && set progress progress-bar
+            if not set --query _flag_silent
+                isatty stderr
+                and set progress progress-bar
 
                 echo "Installing Node $resolved_version $alias"
                 echo "Downloading $url"
@@ -148,7 +160,8 @@ function nvm --description 'A Node version manager for Fish'
 
             set --local error (_nvm_download $url $archive --$progress)
 
-            test $progress = progress-bar && echo -n \e\[F\e\[2K >&2
+            test $progress = progress-bar
+            and echo -n \e\[F\e\[2K >&2
 
             if set --query error[1]
                 command rm -rf $temp
@@ -156,7 +169,7 @@ function nvm --description 'A Node version manager for Fish'
                 return 1
             end
 
-            if ! command $tar_cmd \
+            if not command $tar_cmd \
                     --extract \
                     --gzip \
                     --strip-components=1 \
@@ -166,13 +179,16 @@ function nvm --description 'A Node version manager for Fish'
                 return 1
             end
 
-            test -e $nvm_data/$resolved_version || command mv $temp/$resolved_version $nvm_data/$resolved_version
+            test -e $nvm_data/$resolved_version
+            or command mv $temp/$resolved_version $nvm_data/$resolved_version
+
             command rm -rf $temp
 
             nvm use $_flag_silent $resolved_version
 
             if set --query nvm_default_packages[1]
-                command npm install --global $_flag_silent $nvm_default_packages || true
+                command npm install --global $_flag_silent $nvm_default_packages
+                or true
             end
         case use
             _nvm_list |
@@ -185,15 +201,18 @@ function nvm --description 'A Node version manager for Fish'
                 return 1
             end
 
-            contains -- $resolved_version (_nvm_current) && return
+            contains -- $resolved_version (_nvm_current)
+            and return
 
             if set --query nvm_current_version
                 _nvm_version_deactivate $nvm_current_version
             end
 
-            test $resolved_version = system || _nvm_version_activate $resolved_version
+            test $resolved_version = system
+            or _nvm_version_activate $resolved_version
 
-            set --query _flag_silent && return
+            set --query _flag_silent
+            and return
 
             _nvm_node_info |
                 read --line --local node_version npm_version node_path
@@ -204,12 +223,14 @@ function nvm --description 'A Node version manager for Fish'
                 echo "Now using Node $node_version $node_path"
             end
         case deactivate
-            set --query nvm_current_version || return 0
+            set --query nvm_current_version
+            or return 0
 
             set --local current_version $nvm_current_version
             _nvm_version_deactivate $current_version
 
-            set --query _flag_silent || printf 'Deactivated Node %s\n' $current_version
+            set --query _flag_silent
+            or printf 'Deactivated Node %s\n' $current_version
         case uninstall
             if test -z "$given_version"
                 echo "nvm: not enough arguments for command: '$command'" >&2
@@ -231,7 +252,7 @@ function nvm --description 'A Node version manager for Fish'
 
             command rm -rf $nvm_data/$resolved_version
 
-            if ! set --query _flag_silent
+            if not set --query _flag_silent
                 printf 'Uninstalled Node %s %s\n' $resolved_version (
                     _nvm_unexpand_tilde "$nvm_data/$resolved_version/bin/node"
                 )
@@ -241,7 +262,8 @@ function nvm --description 'A Node version manager for Fish'
         case ls list
             _nvm_list | _nvm_list_format "$argv[2]" (_nvm_current)
         case lsr {ls,list}-remote
-            _nvm_index_update || return
+            _nvm_index_update
+            or return
 
             set --local index (_nvm_index)
 
@@ -259,7 +281,8 @@ function nvm --description 'A Node version manager for Fish'
 end
 
 function _nvm_index_update
-    set --query nvm_mirror || set --local nvm_mirror https://nodejs.org/dist
+    set --query nvm_mirror
+    or set --local nvm_mirror https://nodejs.org/dist
 
     set --local url $nvm_mirror/index.tab
     set --local file $nvm_data/.index.tab
@@ -288,12 +311,14 @@ function _nvm_index_update
 end
 
 function _nvm_index
-    test -s $nvm_data/.index || return
+    test -s $nvm_data/.index
+    or return
 
     set --local index (string split \n <$nvm_data/.index)
     set --local releases (string match --invert -- '*-alpha*' $index)
     set --local latest (contains --index -- $releases[1] $index)
-    set --query nvm_alpha && set latest 1
+    set --query nvm_alpha
+    and set latest 1
 
     set index[$latest] "$index[$latest] latest"
 
@@ -313,7 +338,8 @@ function _nvm_version_regex --argument-names v
                 string escape --style=regex
         )
 
-        if ! set --query nvm_alpha && ! string match --quiet -- '*alpha*' $v
+        if not set --query nvm_alpha
+            and not string match --quiet -- '*alpha*' $v
             set number $number'(?!\S*-alpha)'
         end
 
@@ -351,10 +377,11 @@ function _nvm_download --argument-names url file
 end
 
 function _nvm_current
-    set --local node (command --search node) || return 1
+    set --local node (command --search node)
+    or return 1
 
-    if set --query nvm_current_version &&
-            test "$node" = "$nvm_data/$nvm_current_version/bin/node"
+    if set --query nvm_current_version
+        and test "$node" = "$nvm_data/$nvm_current_version/bin/node"
         echo $nvm_current_version
     else
         echo system
@@ -379,12 +406,14 @@ end
 function _nvm_node_info
     set --local npm (command --search npm)
     set --local npm_package_json (
-        test -n "$npm" &&
-            builtin realpath $npm |
-                string replace --filter -- bin/npm-cli.js package.json
+        test -n "$npm"
+        and builtin realpath $npm |
+            string replace --filter -- bin/npm-cli.js package.json
     )
     set --local npm_version (
-        test -n "$npm" && test -z "$npm_package_json" && command $npm --version
+        test -n "$npm"
+        and test -z "$npm_package_json"
+        and command $npm --version
     )
 
     _nvm_unexpand_tilde (command node --eval '
@@ -413,7 +442,8 @@ function _nvm_list_format --argument-names regex current
         string split --no-empty \n -- $input |
             string match --entire --regex -- "(?n)$regex"
     )
-    set --query lines[1] || return
+    set --query lines[1]
+    or return
 
     set --local versions (string split --fields 1 ' ' -- $lines)
     set --local width (string length -- (string pad -- $versions)[1])
@@ -421,8 +451,11 @@ function _nvm_list_format --argument-names regex current
     for line in $lines[-1..1]
         set --local v (string split --fields 1 ' ' -- $line)
         set --local tags (string replace -- $v '' $line)
-        set --local marker '   '
-        test "$v" = "$current" && set marker ' ▶ '
+
+        test "$v" = "$current"
+        and set --local marker ' ▶ '
+        or set --local marker '   '
+
         printf '%s%*s%s\n' $marker $width $v $tags
     end
 end

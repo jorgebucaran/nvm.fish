@@ -11,13 +11,13 @@ function _nvm_uninstall --on-event nvm_uninstall
     nvm deactivate --silent
 
     set --erase (set --names | string match -- 'nvm*')
-
     functions --erase (functions --all | string match -- '_nvm_*')
 end
 
-status is-interactive || exit
+status is-interactive
+or exit
 
-if test -n "$nvm_default_version" &&
-        ! contains -- "$nvm_data/$nvm_current_version/bin" $PATH
+if test -n "$nvm_default_version"
+    and not contains -- "$nvm_data/$nvm_current_version/bin" $PATH
     nvm use --silent $nvm_default_version
 end
